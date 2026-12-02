@@ -10,7 +10,10 @@ use MediaWiki\Extension\EmbedVideo\Media\FFProbe\FormatInfo;
 use MediaWiki\Extension\EmbedVideo\Media\FFProbe\StreamInfo;
 use MediaWiki\Shell\Command;
 use MediaWiki\Shell\CommandFactory;
+use MediaWiki\Shell\ShellboxClientFactory;
 use MediaWikiIntegrationTestCase;
+use Shellbox\Command\BoxedCommand;
+use Shellbox\Command\BoxedResult;
 use Shellbox\Command\UnboxedResult;
 use UnregisteredLocalFile;
 use Wikimedia\AtEase\AtEase;
@@ -248,4 +251,125 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 		$this->setService( 'ShellCommandFactory', $shellMock );
 	}
 
+	/**
+	 * With a remote Shellbox, ffprobe is not required to exist locally and the file is sent as a boxed input.
+	 *
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::loadMetaData
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::invokeFFProbe
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::executeBoxed
+	 * @return void
+	 */
+	public function testLoadMetadataShellboxRemote() {
+		$this->overrideConfigValues( [
+			'FFProbeLocation' => '/remote/only/ffprobe',
+			'EmbedVideoUseShellbox' => true,
+		] );
+
+		$this->mockShellboxEnabled( true );
+
+		$result = new BoxedResult();
+		$result->stdout( json_encode( [
+			'streams' => [
+				[
+					'codec_type' => 'video',
+					'codec_name' => 'h264',
+				],
+			],
+			'format' => [
+				'filename' => 'input.mp4',
+			],
+		] ) );
+
+		$boxedMock = $this->getMockBuilder( BoxedCommand::class )->disableOriginalConstructor()->getMock();
+		$boxedMock->method( 'disableNetwork' )->willReturnSelf();
+		$boxedMock->method( 'firejailDefaultSeccomp' )->willReturnSelf();
+		$boxedMock->expects( $this->once() )->method( 'routeName' )
+			->with( 'embedvideo-ffprobe' )->willReturnSelf();
+		$boxedMock->expects( $this->once() )->method( 'params' )
+			->with(
+				'/remote/only/ffprobe',
+				'-v', 'quiet',
+				'-print_format', 'json',
+				'-show_format',
+				'-show_streams',
+				'input.mp4'
+			)
+			->willReturnSelf();
+		$boxedMock->expects( $this->once() )->method( 'inputFileFromFile' )
+			->with( 'input.mp4', '/tmp/some-upload.MP4' )->willReturnSelf();
+		$boxedMock->expects( $this->once() )->method( 'execute' )->willReturn( $result );
+
+		$shellMock = $this->getMockBuilder( CommandFactory::class )->disableOriginalConstructor()->getMock();
+		$shellMock->expects( $this->never() )->method( 'create' );
+		$shellMock->expects( $this->once() )->method( 'createBoxed' )
+			->with( FFProbe::SHELLBOX_SERVICE )->willReturn( $boxedMock );
+
+		$this->setService( 'ShellCommandFactory', $shellMock );
+
+		$probe = new FFProbe( '/tmp/some-upload.MP4', UnregisteredLocalFile::newFromPath( '/dev/null', 'video/mp4' ) );
+		$this->assertTrue( $probe->loadMetaData() );
+		$this->assertEquals( 'h264', $probe->getStream( 'v:0' )->getCodecName() );
+	}
+
+	/**
+	 * Without a remote Shellbox URL, the boxed command runs locally, so the binary must exist.
+	 *
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::loadMetaData
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::invokeFFProbe
+	 * @return void
+	 */
+	public function testLoadMetadataShellboxLocalFallbackMissingBinary() {
+		$this->overrideConfigValues( [
+			'FFProbeLocation' => '/remote/only/ffprobe',
+			'EmbedVideoUseShellbox' => true,
+		] );
+
+		$this->mockShellboxEnabled( false );
+
+		$shellMock = $this->getMockBuilder( CommandFactory::class )->disableOriginalConstructor()->getMock();
+		$shellMock->expects( $this->never() )->method( 'create' );
+		$shellMock->expects( $this->never() )->method( 'createBoxed' );
+
+		$this->setService( 'ShellCommandFactory', $shellMock );
+
+		$probe = new FFProbe( 'foo', UnregisteredLocalFile::newFromPath( '/dev/null', 'video/mp4' ) );
+
+		$this->assertFalse( $probe->loadMetaData() );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::getBoxedFileName
+	 * @dataProvider provideBoxedFileNames
+	 * @param string $path
+	 * @param string $expected
+	 * @return void
+	 */
+	public function testGetBoxedFileName( string $path, string $expected ) {
+		$this->assertSame( $expected, FFProbe::getBoxedFileName( $path ) );
+	}
+
+	public static function provideBoxedFileNames(): array {
+		return [
+			'simple extension' => [ '/tmp/foo.webm', 'input.webm' ],
+			'uppercase extension' => [ '/tmp/foo.MP4', 'input.mp4' ],
+			'no extension' => [ '/tmp/localcopy_abc123', 'input' ],
+			'unsafe extension' => [ '/tmp/foo.m$4', 'input' ],
+			'overlong extension' => [ '/tmp/foo.' . str_repeat( 'a', 17 ), 'input' ],
+		];
+	}
+
+	/**
+	 * @param bool $enabled
+	 * @return void
+	 */
+	private function mockShellboxEnabled( bool $enabled ) {
+		$clientFactoryMock = $this->getMockBuilder( ShellboxClientFactory::class )
+			->disableOriginalConstructor()
+			->getMock();
+		$clientFactoryMock->method( 'isEnabled' )
+			->with( FFProbe::SHELLBOX_SERVICE )
+			->willReturn( $enabled );
+
+		$this->setService( 'ShellboxClientFactory', $clientFactoryMock );
+	}
 }

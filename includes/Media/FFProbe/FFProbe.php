@@ -16,6 +16,11 @@ use Wikimedia\FileBackend\FSFile\FSFile;
 
 class FFProbe {
 	/**
+	 * Shellbox service name, used as the key in $wgShellboxUrls.
+	 */
+	public const SHELLBOX_SERVICE = 'embedvideo';
+
+	/**
 	 * MediaWiki File
 	 *
 	 * @var string
@@ -154,19 +159,49 @@ class FFProbe {
 	 * @return array|null Success
 	 */
 	private function invokeFFProbe(): ?array {
+		$services = MediaWikiServices::getInstance();
+
 		try {
-			$ffprobeLocation = MediaWikiServices::getInstance()
-				->getConfigFactory()
-				->makeConfig( 'EmbedVideo' )
-				->get( 'FFProbeLocation' );
+			$config = $services->getConfigFactory()->makeConfig( 'EmbedVideo' );
+			$ffprobeLocation = $config->get( 'FFProbeLocation' );
+			$useShellbox = (bool)$config->get( 'EmbedVideoUseShellbox' );
 		} catch ( ConfigException $e ) {
 			return null;
 		}
 
-		if ( Shell::isDisabled() || empty( $ffprobeLocation ) || !file_exists( $ffprobeLocation ) ) {
+		if ( empty( $ffprobeLocation ) ) {
 			return null;
 		}
 
+		$remote = $useShellbox && $services->getShellboxClientFactory()->isEnabled( self::SHELLBOX_SERVICE );
+		if ( !$remote && ( Shell::isDisabled() || !file_exists( $ffprobeLocation ) ) ) {
+			return null;
+		}
+
+		try {
+			$stdout = $useShellbox
+				? $this->executeBoxed( $ffprobeLocation )
+				: $this->executeUnboxed( $ffprobeLocation );
+			$json = json_decode( $stdout ?? '', true, 512, JSON_THROW_ON_ERROR );
+		} catch ( Exception | JsonException | ShellDisabledError | ProcOpenError $e ) {
+			wfLogWarning( $e->getMessage() );
+			return null;
+		}
+
+		if ( is_array( $json ) ) {
+			return $json;
+		}
+
+		return null;
+	}
+
+	/**
+	 * Run ffprobe as a local, unboxed shell command.
+	 *
+	 * @param string $ffprobeLocation
+	 * @return string|null ffprobe stdout
+	 */
+	private function executeUnboxed( string $ffprobeLocation ): ?string {
 		$command = MediaWikiServices::getInstance()->getShellCommandFactory()->create();
 		$command->params( $ffprobeLocation );
 
@@ -178,19 +213,51 @@ class FFProbe {
 			Shell::escape( $this->getFilePath() ),
 		] );
 
-		try {
-			$result = $command->execute();
+		return $command->execute()->getStdout();
+	}
 
-			$json = json_decode( $result->getStdout(), true, 512, JSON_THROW_ON_ERROR );
-		} catch ( Exception | JsonException | ShellDisabledError | ProcOpenError $e ) {
-			wfLogWarning( $e->getMessage() );
-			return null;
+	/**
+	 * Run ffprobe as a boxed command.
+	 *
+	 * @param string $ffprobeLocation Path to ffprobe where the command runs (i.e. on the Shellbox host)
+	 * @return string|null ffprobe stdout
+	 */
+	private function executeBoxed( string $ffprobeLocation ): ?string {
+		$boxedName = self::getBoxedFileName( (string)$this->getFilePath() );
+
+		$result = MediaWikiServices::getInstance()->getShellCommandFactory()
+			->createBoxed( self::SHELLBOX_SERVICE )
+			->disableNetwork()
+			->firejailDefaultSeccomp()
+			->routeName( 'embedvideo-ffprobe' )
+			->params(
+				$ffprobeLocation,
+				'-v', 'quiet',
+				'-print_format', 'json',
+				'-show_format',
+				'-show_streams',
+				$boxedName
+			)
+			->inputFileFromFile( $boxedName, (string)$this->getFilePath() )
+			->execute();
+
+		return $result->getStdout();
+	}
+
+	/**
+	 * Build a Shellbox-safe relative file name for the probed file, keeping the original
+	 * extension (when it is simple enough) as a hint for ffprobe's format detection.
+	 *
+	 * @param string $path
+	 * @return string
+	 */
+	public static function getBoxedFileName( string $path ): string {
+		$extension = pathinfo( $path, PATHINFO_EXTENSION );
+
+		if ( is_string( $extension ) && preg_match( '/^[0-9a-zA-Z]{1,16}$/', $extension ) ) {
+			return 'input.' . strtolower( $extension );
 		}
 
-		if ( is_array( $json ) ) {
-			return $json;
-		}
-
-		return null;
+		return 'input';
 	}
 }
