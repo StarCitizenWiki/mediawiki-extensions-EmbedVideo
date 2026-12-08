@@ -29,6 +29,7 @@
 	"embedvideo-service-loom": "{{Optional}}\nThe name of Loom, a subscription-based video hosting platform, see https://www.loom.com/.",
 	"embedvideo-service-navertv": "{{Optional}}\nThe name of Naver TV, a video streaming service, see https://tv.naver.com/.",
 	"embedvideo-service-niconico": "{{Optional}}\nThe name of Niconico, a video streaming service, see https://www.nicovideo.jp/.",
+	"embedvideo-service-peertube": "{{Optional}}\nThe name of PeerTube, a video hosting service, see https://peertube.tv/.",
 	"embedvideo-service-podbean": "{{Optional}}\nThe name of Podbean, a podcast streaming service, see https://www.podbean.com/.",
 	"embedvideo-service-qobuz": "{{Optional}}\nThe name of Qobuz, a subscription-based music streaming service, see https://www.qobuz.com/.",
 	"embedvideo-service-reddit": "{{Optional}}\n\nThe name of Reddit, a social media service, see https://www.reddit.com/.",

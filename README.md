@@ -280,7 +280,7 @@ or
 As of version 3.x, EmbedVideo supports embedding video content from the following services:
 
 | Site                                                     | Service Name(s)                     | ID Example                              | URL Example(s)                                                                                       |
-|----------------------------------------------------------|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+|----------------------------------------------------------|-------------------------------------|-----------------------------------------|------------------------------------------------------------------------------------------------------|
 | [Alugha](https://alugha.com/)                            | `alugha`                            | b92c4508-faeb-11e9-bc4c-93211a9e934f    | https://alugha.com/embed/web-player?v=b92c4508-faeb-11e9-bc4c-93211a9e934f                 |
 | [Amazon Music](https://music.amazon.com)                 | `amazonmusic`                       | B00A9SD43S                              | https://music.amazon.com/tracks/B00A9SD43S                  |
 | [Aparat](https://www.aparat.com/)                        | `aparat`                            | rajj65c                                 | https://www.aparat.com/v/rajj65c<br/>https://www.aparat.com/video/video/embed/videohash/rajj65c/vt/frame |
@@ -301,6 +301,7 @@ As of version 3.x, EmbedVideo supports embedding video content from the followin
 | [Loom](https://www.loom.com/)                            | `loom`                              | e5b8c04bca094dd8a5507925ab887002        | https://www.loom.com/share/e5b8c04bca094dd8a5507925ab887002 |
 | [NaverTV](https://tv.naver.com/)                         | `navertv`                           | 27831593                                | https://tv.naver.com/embed/27831593                         |
 | [Niconico](http://nicovideo.jp/)                         | `niconico`                          | sm40807360                              | https://embed.nicovideo.jp/watch/sm40807360                 |
+| [Peertube](https://peertube.tv/)                         | `peertube`                          | oLTHURYb8rAe9SnRAFFaLo                  | https://peertube.tv/videos/embed/oLTHURYb8rAe9SnRAFFaLo     |
 | [Podbean](https://www.podbean.com/)                      | `podbean`                           | re9b6-13cbd09-pb                        | https://www.podbean.com/player-v2/?i=re9b6-13cbd09-pb       |
 | [Qobuz](https://qobuz.com)                               | `qobuzalbum` - Album embed          | a1nkwok5snthb                           | https://open.qobuz.com/album/a1nkwok5snthb                  |
 | [Qobuz](https://qobuz.com)                               | `qobuztrack` - Song embed           | 359452978                               | https://open.qobuz.com/track/359452978                      |

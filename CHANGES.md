@@ -1,5 +1,6 @@
 ## Patch Notes
 ### v4.2.0
+* Added support for the PeerTube service.
 * Removed the KakaoTV service. KakaoTV shut down in 2021 and its content is no longer retrievable. Existing `{{#ev:kakaotv|...}}` calls and `<kakaotv>` tags will now render an "unrecognized service" error and should be removed from your wiki.
 * SECURITY: Special:RefreshEmbedVideoMetadata did not enforce the `embedvideo-refreshmetadata` right that it declares, so any visitor able to reach the page, including anonymous users, could trigger a metadata refresh on a local audio or video file. See [GHSA-hfqr-7c3c-qpmj](https://github.com/StarCitizenWiki/mediawiki-extensions-EmbedVideo/security/advisories/GHSA-hfqr-7c3c-qpmj).
 * Fixed local audio and video files failing to render on MediaWiki 1.46 with "Error creating thumbnail: Unable to save thumbnail to destination".

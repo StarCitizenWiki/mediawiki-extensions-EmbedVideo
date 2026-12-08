@@ -92,6 +92,7 @@ final class EmbedServiceFactory {
 		Loom::class,
 		NaverTV::class,
 		Niconico::class,
+		Peertube::class,
 		Podbean::class,
 		QobuzAlbum::class,
 		QobuzTrack::class,
@@ -209,6 +210,9 @@ final class EmbedServiceFactory {
 
 			case 'niconico':
 				return new Niconico( $id );
+
+			case 'peertube':
+				return new Peertube( $id );
 
 			case 'podbean':
 				return new Podbean( $id );
