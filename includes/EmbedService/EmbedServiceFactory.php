@@ -85,7 +85,7 @@ final class EmbedServiceFactory {
 		TidalTrack::class,
 		TidalVideo::class,
 		TikTok::class,
- 		Twitch::class,
+		Twitch::class,
 		TwitchClip::class,
 		TwitchVod::class,
 		VideoLink::class,

@@ -35,6 +35,8 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 	 */
 	private string $validUrlId = 'https://www.tiktok.com/player/v1/7714717085556952327';
 
+	private string $validVideoPageUrl = 'https://www.tiktok.com/@tiktok/video/7714717085556952327?lang=en';
+
 	/**
 	 * An invalid url
 	 * @var string
@@ -69,7 +71,8 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 		$service = new TikTok( $this->validUrlId );
 
 		$this->assertInstanceOf( TikTok::class, $service );
-		$this->assertEquals( $this->validId, $service->parseVideoID( $this->validUrlId ) );
+		$this->assertSame( $this->validId, $service->parseVideoID( $this->validUrlId ) );
+		$this->assertSame( $this->validId, $service->parseVideoID( $this->validVideoPageUrl ) );
 	}
 
 	/**
@@ -89,7 +92,7 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 	public function testUrl() {
 		$service = new TikTok( $this->validUrlId );
 
-		$this->assertStringContainsString( '//player.vimeo.com/video/', $service->getUrl() );
+		$this->assertSame( 'https://www.tiktok.com/player/v1/7714717085556952327', $service->getUrl() );
 	}
 
 	/**
@@ -106,11 +109,13 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 
 		$out = EmbedVideo::parseEVU(
 			$parser, new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ), [
-			$this->validUrlId
-		] );
+				$this->validVideoPageUrl
+			]
+		);
 
 		$this->assertIsArray( $out );
 		$this->assertCount( 2, $out );
+		$this->assertContains( 'https://www.tiktok.com', $parser->getOutput()->getExtraCSPDefaultSrcs() );
 		$this->assertStringContainsString(
 			$this->validId,
 			$parser->getStripState()->unstripNoWiki( $out[0] )
