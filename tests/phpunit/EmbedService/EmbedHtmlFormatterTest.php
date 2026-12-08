@@ -197,6 +197,8 @@ class EmbedHtmlFormatterTest extends MediaWikiIntegrationTestCase {
 		$output = EmbedHtmlFormatter::makeConsentContainerHtml( $service, $templateParser );
 
 		$this->assertStringStartsWith( '<div class="embedvideo-consent" data-show-privacy-notice="', $output );
+		$this->assertStringContainsString( '<div class="embedvideo-loader">', $output );
+		$this->assertStringContainsString( '<button type="button" class="embedvideo-loader__fakeButton">', $output );
 	}
 
 	/**
