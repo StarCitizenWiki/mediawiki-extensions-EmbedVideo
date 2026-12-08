@@ -145,7 +145,8 @@ Alternatively each parameter can be used in any order as a named parameter. The 
 * `container`
 * `urlArgs`
 * `autoresize`
-  * Set `|autoresize=true` to have the embed automatically use all available width of the parent element
+  * Set `|autoresize=true` to use the available width.
+  * Unaligned iframe embeds fit beside a floating element when there is enough room. Otherwise, they move below it.
 * `vAlignment`
 * `width`
 * `height`

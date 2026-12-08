@@ -41,6 +41,7 @@ final class EmbedHtmlFormatter {
 		$height = (int)$service->getHeight();
 		$hasWidth = $width > 0;
 		$hasHeight = $height > 0;
+		$isIframe = !( $service instanceof LocalVideo || $service instanceof ExternalVideo );
 
 		$config = array_merge(
 			[
@@ -80,19 +81,30 @@ final class EmbedHtmlFormatter {
 
 		if ( $config['autoresize'] === true ) {
 			$config['class'] .= ' embedvideo--autoresize';
+			$fitFloat = $isIframe &&
+				( $args['alignment'] ?? '' ) === '' &&
+				( $args['vAlignment'] ?? '' ) === '' &&
+				( $args['container'] ?? '' ) !== 'frame';
+			if ( $fitFloat ) {
+				$config['class'] .= ' embedvideo--autoresize-fit';
+			}
 			if ( isset( $args['width'] ) && $hasWidth ) {
 				$inlineStyles['container'] .= sprintf( 'max-width:%dpx', $width );
+				if ( $fitFloat ) {
+					$inlineStyles['container'] .= sprintf( ';--embedvideo-autoresize-width:%dpx', $width );
+				}
 			}
 			if ( isset( $args['height'] ) && $hasHeight ) {
 				$inlineStyles['wrapper'] .= sprintf( 'max-height:%dpx', $height );
 			}
 		} else {
-			// Autoresize does not need inline width and height
 			if ( $hasWidth ) {
 				$inlineStyles['container'] .= sprintf( 'width:%dpx', $width );
 			}
 
-			if ( $hasHeight ) {
+			if ( $hasWidth && $hasHeight && $isIframe ) {
+				$inlineStyles['wrapper'] .= sprintf( 'aspect-ratio:%d / %d', $width, $height );
+			} elseif ( $hasHeight ) {
 				$inlineStyles['wrapper'] .= sprintf( 'height:%dpx', $height );
 			}
 		}

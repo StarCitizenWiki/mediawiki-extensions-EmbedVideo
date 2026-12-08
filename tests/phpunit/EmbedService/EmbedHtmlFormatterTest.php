@@ -32,6 +32,19 @@ class EmbedHtmlFormatterTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringContainsString( 'iframe', EmbedHtmlFormatter::toHtml( $service ) );
 	}
 
+	/** @covers \MediaWiki\Extension\EmbedVideo\EmbedService\EmbedHtmlFormatter::toHtml */
+	public function testIframeWrapperPreservesRequestedAspectRatio(): void {
+		$this->overrideConfigValues( [ 'EmbedVideoRequireConsent' => false ] );
+		$service = EmbedServiceFactory::newFromName( 'youtube', 'IR99DA8KEGU' );
+		$service->setWidth( 640 );
+		$service->setHeight( 480 );
+
+		$html = EmbedHtmlFormatter::toHtml( $service );
+
+		$this->assertStringContainsString( 'style="width:640px"', $html );
+		$this->assertStringContainsString( 'style="aspect-ratio:640 / 480"', $html );
+	}
+
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\EmbedHtmlFormatter::toHtml
 	 * @return void
