@@ -101,8 +101,6 @@ class SoundCloudTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
-	 * The player options must be real query parameters (the HTML layer escapes '&' once), and the
-	 * track URL must be percent-encoded inside the player's url= parameter.
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SoundCloud::getUrl
 	 * @return void
 	 */
@@ -121,7 +119,6 @@ class SoundCloudTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
-	 * Editor URL arguments are still appended (4.2.0's AbstractEmbedService::getUrl did).
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SoundCloud::getUrl
 	 * @return void
 	 */
@@ -136,6 +133,23 @@ class SoundCloudTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SoundCloud::getUrl
+	 * @return void
+	 */
+	public function testUrlOverridesDefaultArguments() {
+		$service = new SoundCloud( $this->validId );
+		$service->setUrlArgs( 'visual=false&hide_related=true' );
+		$rawQuery = parse_url( $service->getUrl(), PHP_URL_QUERY );
+		$this->assertIsString( $rawQuery );
+		parse_str( $rawQuery, $query );
+
+		$this->assertSame( 'false', $query['visual'] );
+		$this->assertSame( 1, preg_match_all( '/(?:^|&)visual=/', $rawQuery ) );
+		$this->assertSame( 'true', $query['hide_related'] );
+		$this->assertSame( 1, preg_match_all( '/(?:^|&)hide_related=/', $rawQuery ) );
+	}
+
+	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SoundCloud::getBaseUrl
 	 * @return void
 	 */
@@ -143,8 +157,8 @@ class SoundCloudTest extends MediaWikiIntegrationTestCase {
 		$service = new SoundCloud( $this->validUrlId );
 
 		$this->assertEquals(
-            // phpcs:ignore Generic.Files.LineLength.TooLong
-			'https://w.soundcloud.com/player/?url=%1$s&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&visual=true',
+			'https://w.soundcloud.com/player/?url=%1$s&auto_play=false&hide_related=false' .
+				'&show_comments=true&show_user=true&show_reposts=false&visual=true',
 			$service->getBaseUrl()
 		);
 	}
@@ -178,27 +192,34 @@ class SoundCloudTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::getUrl
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SoundCloud::getUrl
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEVU
 	 * @return void
 	 * @throws Exception
 	 */
 	public function testEvu(): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', false );
 		$parser = $this->getServiceContainer()->getParser();
 		$parser->setOptions( ParserOptions::newFromAnon() );
 		$parser->clearState();
 
 		$out = EmbedVideo::parseEVU(
-			$parser, new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ), [
-			$this->validUrlId
-		] );
+			$parser,
+			new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ),
+			[ $this->validUrlId ]
+		);
 
 		$this->assertIsArray( $out );
 		$this->assertCount( 2, $out );
-		// The track URL is a query parameter of the player URL, so it appears percent-encoded.
-		$this->assertStringContainsString(
-			rawurlencode( $this->validId ),
-			$parser->getStripState()->unstripNoWiki( $out[0] )
-		);
+		$html = $parser->getStripState()->unstripNoWiki( $out[0] );
+		$this->assertSame( 1, preg_match( '/<iframe\b[^>]*\ssrc="([^"]+)"/', $html, $matches ) );
+		$src = html_entity_decode( $matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$rawQuery = parse_url( $src, PHP_URL_QUERY );
+		$this->assertIsString( $rawQuery );
+		parse_str( $rawQuery, $query );
+
+		$this->assertSame( $this->validId, $query['url'] );
+		$this->assertArrayHasKey( 'visual', $query );
+		$this->assertSame( 'true', $query['visual'] );
 	}
 }

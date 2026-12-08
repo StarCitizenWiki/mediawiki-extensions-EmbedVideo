@@ -5,6 +5,8 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\EmbedVideo\EmbedService;
 
 final class SoundCloud extends AbstractEmbedService {
+	private const PLAYER_URL = 'https://w.soundcloud.com/player/';
+
 	/**
 	 * @inheritDoc
 	 */
@@ -13,23 +15,31 @@ final class SoundCloud extends AbstractEmbedService {
 	];
 
 	/**
-	 * The track URL is a query parameter of the player URL: percent-encode it. The HTML layer
-	 * escapes the URL once, so the base URL uses plain '&'.
-	 *
-	 * @return string
+	 * @inheritDoc
 	 */
 	public function getUrl(): string {
-		$url = sprintf( $this->getBaseUrl(), rawurlencode( $this->getId() ) );
-		$args = $this->getUrlArgs();
-		return $args === false ? $url : wfAppendQuery( $url, $args );
+		$options = array_replace( $this->getDefaultOptions(), $this->urlArgs );
+		$query = [ 'url' => $this->getId() ] + $options;
+		return self::PLAYER_URL . '?' . http_build_query( $query, arg_separator: '&' );
 	}
 
 	/**
 	 * @inheritDoc
 	 */
 	public function getBaseUrl(): string {
-		// phpcs:ignore Generic.Files.LineLength.TooLong
-		return 'https://w.soundcloud.com/player/?url=%1$s&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&visual=true';
+		$options = http_build_query( $this->getDefaultOptions(), arg_separator: '&' );
+		return self::PLAYER_URL . '?url=%1$s&' . $options;
+	}
+
+	private function getDefaultOptions(): array {
+		return [
+			'auto_play' => 'false',
+			'hide_related' => 'false',
+			'show_comments' => 'true',
+			'show_user' => 'true',
+			'show_reposts' => 'false',
+			'visual' => 'true',
+		];
 	}
 
 	/**
