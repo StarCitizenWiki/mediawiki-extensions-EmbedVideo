@@ -183,6 +183,7 @@ const makeIframe = function ( ev ) {
 
 		consentDiv.addEventListener( 'click', togglePrivacyClickListener );
 		continueBtn.addEventListener( 'click', ( event ) => {
+			event.stopPropagation();
 			storage.set( getStorageKey(), '1' );
 			createIframeHandler( event );
 		} );
