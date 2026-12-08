@@ -5,18 +5,21 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\EmbedVideo\Tests\Media\FFProbe;
 
 use Exception;
+use JsonException;
 use MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe;
 use MediaWiki\Extension\EmbedVideo\Media\FFProbe\FormatInfo;
 use MediaWiki\Extension\EmbedVideo\Media\FFProbe\StreamInfo;
 use MediaWiki\Shell\Command;
 use MediaWiki\Shell\CommandFactory;
+use MediaWiki\Shell\Shell;
 use MediaWiki\Shell\ShellboxClientFactory;
 use MediaWikiIntegrationTestCase;
+use RuntimeException;
 use Shellbox\Command\BoxedCommand;
 use Shellbox\Command\BoxedResult;
 use Shellbox\Command\UnboxedResult;
+use UnexpectedValueException;
 use UnregisteredLocalFile;
-use Wikimedia\AtEase\AtEase;
 
 /**
  * @group EmbedVideo
@@ -29,6 +32,7 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 	protected function setUp(): void {
 		$this->overrideConfigValues( [
 			'FFProbeLocation' => '/dev/null',
+			'EmbedVideoUseShellbox' => false,
 		] );
 	}
 
@@ -76,23 +80,29 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
-	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::getStream
 	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::loadMetaData
 	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::invokeFFProbe
-	 * @return void
-	 * @throws Exception
+	 * @dataProvider provideFailedProbeResults
+	 * @param int $exitCode
+	 * @param string $stdout
+	 * @param class-string<Exception> $exception
 	 */
-	public function testLoadMetadataInvalidProbeResult() {
-		$result = new UnboxedResult();
-		$result->stdout( '<false>' );
-
+	public function testLoadMetadataRejectsFailedProbe( int $exitCode, string $stdout, string $exception ): void {
+		$result = ( new UnboxedResult() )->exitCode( $exitCode )->stdout( $stdout );
 		$this->mockFFProbeCommand( $result );
 
 		$probe = new FFProbe( 'foo', UnregisteredLocalFile::newFromPath( '/dev/null', 'video/mp4' ) );
 
-		AtEase::suppressWarnings();
-		$this->assertFalse( $probe->getStream( 'v:0' ) );
-		AtEase::restoreWarnings();
+		$this->expectException( $exception );
+		$probe->loadMetaData();
+	}
+
+	public static function provideFailedProbeResults(): array {
+		return [
+			'nonzero exit code with valid JSON' => [ 1, '{}', RuntimeException::class ],
+			'malformed JSON' => [ 0, '<false>', JsonException::class ],
+			'non-array JSON' => [ 0, 'null', UnexpectedValueException::class ],
+		];
 	}
 
 	/**
@@ -103,7 +113,7 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 	 * @throws Exception
 	 */
 	public function testGetFormat() {
-		$result = new UnboxedResult();
+		$result = ( new UnboxedResult() )->exitCode( 0 );
 		$result->stdout( json_encode( [
 			'format' => [
 				'filename' => 'foobar',
@@ -128,7 +138,7 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 	 * @throws Exception
 	 */
 	public function testGetFormatFalse() {
-		$result = new UnboxedResult();
+		$result = ( new UnboxedResult() )->exitCode( 0 );
 		$result->stdout( '[]' );
 
 		$this->mockFFProbeCommand( $result );
@@ -146,7 +156,7 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 	 * @throws Exception
 	 */
 	public function testGetStream() {
-		$result = new UnboxedResult();
+		$result = ( new UnboxedResult() )->exitCode( 0 );
 		$result->stdout( json_encode( [
 			'streams' => [
 				[
@@ -174,7 +184,7 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 	 * @throws Exception
 	 */
 	public function testGetStreamCodecFalse() {
-		$result = new UnboxedResult();
+		$result = ( new UnboxedResult() )->exitCode( 0 );
 		$result->stdout( json_encode( [
 			'streams' => [
 				[
@@ -203,7 +213,7 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testProbeMemoizedWithinInstance() {
-		$result = new UnboxedResult();
+		$result = ( new UnboxedResult() )->exitCode( 0 );
 		$result->stdout( json_encode( [
 			'streams' => [
 				[
@@ -233,7 +243,7 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 	 */
 	private function mockFFProbeCommand( ?UnboxedResult $result = null ) {
 		if ( $result === null ) {
-			$result = new UnboxedResult();
+			$result = ( new UnboxedResult() )->exitCode( 0 );
 			$result->stdout( json_encode( [
 				'streams' => [],
 				'format' => [],
@@ -267,7 +277,7 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 
 		$this->mockShellboxEnabled( true );
 
-		$result = new BoxedResult();
+		$result = ( new BoxedResult() )->exitCode( 0 );
 		$result->stdout( json_encode( [
 			'streams' => [
 				[
@@ -309,6 +319,38 @@ class FFProbeTest extends MediaWikiIntegrationTestCase {
 		$probe = new FFProbe( '/tmp/some-upload.MP4', UnregisteredLocalFile::newFromPath( '/dev/null', 'video/mp4' ) );
 		$this->assertTrue( $probe->loadMetaData() );
 		$this->assertEquals( 'h264', $probe->getStream( 'v:0' )->getCodecName() );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::getFormat
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::invokeFFProbe
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\FFProbe\FFProbe::executeBoxed
+	 */
+	public function testLoadMetadataShellboxLocalFallback(): void {
+		if ( Shell::isDisabled() || !is_executable( '/bin/sh' ) ) {
+			$this->markTestSkipped( 'Local boxed execution requires a shell.' );
+		}
+
+		$ffprobe = $this->getNewTempFile();
+		file_put_contents( $ffprobe, <<<'SH'
+			#!/bin/sh
+			test -f input.ogg || exit 1
+			printf '%s' '{"format":{"duration":"3.0"}}'
+			SH
+		);
+		chmod( $ffprobe, 0700 );
+
+		$this->overrideConfigValues( [
+			'EmbedVideoUseShellbox' => true,
+			'FFProbeLocation' => $ffprobe,
+			'ShellboxUrls' => [],
+			'ShellRestrictionMethod' => false,
+		] );
+
+		$path = MW_INSTALL_PATH . '/tests/phpunit/data/media/say-test.ogg';
+		$format = ( new FFProbe( $path, $path ) )->getFormat();
+		$this->assertInstanceOf( FormatInfo::class, $format );
+		$this->assertSame( '3.0', $format->getDuration() );
 	}
 
 	/**

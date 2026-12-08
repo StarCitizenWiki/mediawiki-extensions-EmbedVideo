@@ -365,6 +365,11 @@ $wgFFProbeLocation = '/usr/bin/ffprobe';
 The Shellbox server needs ffprobe installed. We use the service name `embedvideo` and the route
 name `embedvideo-ffprobe`, which you can use to restrict allowed commands on the Shellbox side.
 
+With `$wgEmbedVideoUseShellbox` enabled, MediaWiki selects remote execution only if it has a Shellbox URL
+for `embedvideo` or `default` and a `$wgShellboxSecretKey`. Otherwise, it runs a local boxed command if
+the wiki host allows shell execution and has `ffprobe` at `$wgFFProbeLocation`.
+If a remote probe fails, MediaWiki does not retry it locally.
+
 The input file is named `input.<extension>` after the uploaded file's extension
 (or just `input`), so add any other extensions you allow in `$wgFileExtensions`.
 
