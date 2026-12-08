@@ -175,6 +175,10 @@
 			"description": "Location to ffprobe",
 			"value": "/usr/bin/ffprobe"
 		},
+		"EmbedVideoUseShellbox": {
+			"description": "Run all commands inside of a 'BoxedCommand' which can run in a ShellBox.",
+			"value": false
+		},
 		"EmbedVideoEnabledServices": {
 			"description": "List of services to enable, if empty, enable all",
 			"value": []

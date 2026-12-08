@@ -4,17 +4,21 @@ declare( strict_types=1 );
 
 namespace MediaWiki\Extension\EmbedVideo\Media\FFProbe;
 
-use Exception;
-use JsonException;
-use MediaWiki\Config\ConfigException;
-use MediaWiki\Exception\ProcOpenError;
-use MediaWiki\Exception\ShellDisabledError;
 use MediaWiki\FileRepo\File\File;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Shell\Shell;
+use RuntimeException;
+use Shellbox\Command\BoxedResult;
+use Shellbox\Command\UnboxedResult;
+use UnexpectedValueException;
 use Wikimedia\FileBackend\FSFile\FSFile;
 
 class FFProbe {
+	/**
+	 * Shellbox service name, used as the key in $wgShellboxUrls.
+	 */
+	public const SHELLBOX_SERVICE = 'embedvideo';
+
 	/**
 	 * MediaWiki File
 	 *
@@ -55,9 +59,10 @@ class FFProbe {
 			return is_array( $this->metadata );
 		}
 
+		$loaded = $this->setMetadata( $this->invokeFFProbe() );
 		$this->metadataLoaded = true;
 
-		return $this->setMetadata( $this->invokeFFProbe() );
+		return $loaded;
 	}
 
 	/**
@@ -151,22 +156,50 @@ class FFProbe {
 	/**
 	 * Invoke ffprobe on the command line.
 	 *
-	 * @return array|null Success
+	 * @return array|null Probe metadata, or null if no probe can run
 	 */
 	private function invokeFFProbe(): ?array {
-		try {
-			$ffprobeLocation = MediaWikiServices::getInstance()
-				->getConfigFactory()
-				->makeConfig( 'EmbedVideo' )
-				->get( 'FFProbeLocation' );
-		} catch ( ConfigException $e ) {
+		$services = MediaWikiServices::getInstance();
+		$config = $services->getConfigFactory()->makeConfig( 'EmbedVideo' );
+		$ffprobeLocation = $config->get( 'FFProbeLocation' );
+		$useShellbox = (bool)$config->get( 'EmbedVideoUseShellbox' );
+
+		if ( empty( $ffprobeLocation ) ) {
 			return null;
 		}
 
-		if ( Shell::isDisabled() || empty( $ffprobeLocation ) || !file_exists( $ffprobeLocation ) ) {
+		$remote = $useShellbox && $services->getShellboxClientFactory()->isEnabled( self::SHELLBOX_SERVICE );
+		if ( !$remote && ( Shell::isDisabled() || !file_exists( $ffprobeLocation ) ) ) {
 			return null;
 		}
 
+		$result = $useShellbox
+			? $this->executeBoxed( $ffprobeLocation )
+			: $this->executeUnboxed( $ffprobeLocation );
+		$exitCode = $result->getExitCode();
+		if ( $exitCode !== 0 ) {
+			throw new RuntimeException( 'ffprobe failed (exit code ' . ( $exitCode ?? 'unknown' ) . ')' );
+		}
+
+		$stdout = $result->getStdout();
+		if ( $stdout === null ) {
+			throw new UnexpectedValueException( 'ffprobe returned no output.' );
+		}
+		$metadata = json_decode( $stdout, true, 512, JSON_THROW_ON_ERROR );
+		if ( !is_array( $metadata ) ) {
+			throw new UnexpectedValueException( 'ffprobe did not return structured metadata.' );
+		}
+
+		return $metadata;
+	}
+
+	/**
+	 * Run ffprobe as a local, unboxed shell command.
+	 *
+	 * @param string $ffprobeLocation
+	 * @return UnboxedResult
+	 */
+	private function executeUnboxed( string $ffprobeLocation ): UnboxedResult {
 		$command = MediaWikiServices::getInstance()->getShellCommandFactory()->create();
 		$command->params( $ffprobeLocation );
 
@@ -178,19 +211,49 @@ class FFProbe {
 			Shell::escape( $this->getFilePath() ),
 		] );
 
-		try {
-			$result = $command->execute();
+		return $command->execute();
+	}
 
-			$json = json_decode( $result->getStdout(), true, 512, JSON_THROW_ON_ERROR );
-		} catch ( Exception | JsonException | ShellDisabledError | ProcOpenError $e ) {
-			wfLogWarning( $e->getMessage() );
-			return null;
+	/**
+	 * Run ffprobe as a boxed command.
+	 *
+	 * @param string $ffprobeLocation Path to ffprobe where the command runs
+	 * @return BoxedResult
+	 */
+	private function executeBoxed( string $ffprobeLocation ): BoxedResult {
+		$boxedName = self::getBoxedFileName( (string)$this->getFilePath() );
+
+		return MediaWikiServices::getInstance()->getShellCommandFactory()
+			->createBoxed( self::SHELLBOX_SERVICE )
+			->disableNetwork()
+			->firejailDefaultSeccomp()
+			->routeName( 'embedvideo-ffprobe' )
+			->params(
+				$ffprobeLocation,
+				'-v', 'quiet',
+				'-print_format', 'json',
+				'-show_format',
+				'-show_streams',
+				$boxedName
+			)
+			->inputFileFromFile( $boxedName, (string)$this->getFilePath() )
+			->execute();
+	}
+
+	/**
+	 * Build a Shellbox-safe relative file name for the probed file, keeping the original
+	 * extension (when it is simple enough) as a hint for ffprobe's format detection.
+	 *
+	 * @param string $path
+	 * @return string
+	 */
+	public static function getBoxedFileName( string $path ): string {
+		$extension = pathinfo( $path, PATHINFO_EXTENSION );
+
+		if ( is_string( $extension ) && preg_match( '/^[0-9a-zA-Z]{1,16}$/', $extension ) ) {
+			return 'input.' . strtolower( $extension );
 		}
 
-		if ( is_array( $json ) ) {
-			return $json;
-		}
-
-		return null;
+		return 'input';
 	}
 }

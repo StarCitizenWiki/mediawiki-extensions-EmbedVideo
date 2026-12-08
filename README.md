@@ -344,9 +344,37 @@ New services can be requested by using the following [link](https://github.com/S
 | $wgEmbedVideoMinWidth                    | null             | Integer - Minimum width of video players. Widths specified below this value will be automatically bounded to it.                                                  |
 | $wgEmbedVideoMaxWidth                    | null             | Integer - Maximum width of video players. Widths specified above this value will be automatically bounded to it.                                                  |
 | $wgFFprobeLocation                       | /usr/bin/ffprobe | String  - Set the location of the ffprobe binary.                                                                                                                 |
+| $wgEmbedVideoUseShellbox                 | false            | Boolean - Run ffprobe as a boxed command via [Shellbox](https://www.mediawiki.org/wiki/Shellbox). See [Shellbox](#shellbox) below.                               |
 | $wgEmbedVideoEnabledServices             | null             | Array   - Array of service names that are allowed, if empty all services are available.                                                                           |
 | $wgEmbedVideoRequireConsent              | true             | Boolean or `"remember"` - Set to true to _only_ load the iframe if the user clicks it (consent is remembered for the browser session). Set to `"remember"` to only ask once per service, stored in the browser. Set to false to always load iframes directly. |
 | $wgEmbedVideoFetchExternalThumbnails     | true             | Boolean - Set to false to disable fetching video thumbnails from the external video provider. Currently only works for YouTube and Vimeo.                         |
+
+## Shellbox
+
+ffprobe reads every uploaded audio and video file, so you may prefer to run it in an isolated [Shellbox](https://www.mediawiki.org/wiki/Shellbox)
+instead of on the main web server. If you already have a Shellbox configured, you should just need to set 3 variables:
+
+```php
+$wgEmbedVideoUseShellbox = true;
+// Either a dedicated Shellbox for EmbedVideo, or a 'default' entry shared with other extensions
+$wgShellboxUrls['embedvideo'] = 'http://shellbox.internal:8080/shellbox';
+// Path to ffprobe *on the Shellbox host*
+$wgFFProbeLocation = '/usr/bin/ffprobe';
+```
+
+The Shellbox server needs ffprobe installed. We use the service name `embedvideo` and the route
+name `embedvideo-ffprobe`, which you can use to restrict allowed commands on the Shellbox side.
+
+With `$wgEmbedVideoUseShellbox` enabled, MediaWiki selects remote execution only if it has a Shellbox URL
+for `embedvideo` or `default` and a `$wgShellboxSecretKey`. Otherwise, it runs a local boxed command if
+the wiki host allows shell execution and has `ffprobe` at `$wgFFProbeLocation`.
+If a remote probe fails, MediaWiki does not retry it locally.
+
+The input file is named `input.<extension>` after the uploaded file's extension
+(or just `input`), so add any other extensions you allow in `$wgFileExtensions`.
+
+The extension will send **The Entire Audio/Video File** to the shellbox so make sure the server
+accepts request bodies as large as your upload limit (e.g. PHP's `post_max_size` / `upload_max_filesize` and any reverse proxy limits).
 
 # Credits
 
