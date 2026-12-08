@@ -8,9 +8,9 @@ use JsonException;
 use MediaTransformOutput;
 use MediaWiki\Config\Config;
 use MediaWiki\Extension\EmbedVideo\EmbedVideoException;
+use MediaWiki\Html\Html;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Title\Title;
-use RuntimeException;
 use ThumbnailImage;
 
 abstract class AbstractEmbedService {
@@ -450,27 +450,29 @@ abstract class AbstractEmbedService {
 	 * Set a local filename to be used as the thumbnail for this embed
 	 *
 	 * @param string $localFileName
-	 * @throws EmbedVideoException When the local file was not found
-	 * @throws RuntimeException When the local file could not be transformed
+	 * @throws EmbedVideoException When the local file is missing or cannot be transformed
 	 */
 	public function setLocalThumb( string $localFileName ): void {
 		$title = Title::newFromText( $localFileName, NS_FILE );
 
-		if ( $title !== null && $title->exists() ) {
-			$coverFile = MediaWikiServices::getInstance()->getRepoGroup()->findFile( $title );
-			$transform = $coverFile->transform( [ 'width' => $this->getWidth() ] );
-
-			if ( $transform === false ) {
-				throw new RuntimeException( sprintf(
-					'Could not transform file "%s".',
-					$coverFile->getHashPath() )
-				);
-			}
-
-			$this->localThumb = $transform;
-		} else {
+		$coverFile = $title === null || $title->isExternal()
+			? false
+			: MediaWikiServices::getInstance()->getRepoGroup()->getLocalRepo()->findFile( $title );
+		if ( $coverFile === false ) {
 			throw new EmbedVideoException( sprintf( 'Local file "%s" not found.', $localFileName ) );
 		}
+
+		$transform = $coverFile->transform( [ 'width' => $this->getWidth() ] );
+		$url = $transform !== false && !$transform->isError() ? $transform->getUrl() : false;
+		if ( !is_string( $url ) || $url === '' ) {
+			throw EmbedVideoException::newWithHtml( Html::element(
+				'span',
+				[ 'class' => 'error' ],
+				wfMessage( 'embedvideo-error-poster-transform', $localFileName )->inContentLanguage()->text()
+			) );
+		}
+
+		$this->localThumb = $transform;
 	}
 
 	/**

@@ -64,6 +64,7 @@
 	"embedvideo-error-unknown": "EmbedVideo encountered an unknown error while trying to generate this video embed block. ($1)",
 	"embedvideo-error-evp_deprecated": "The #evp parser function was deprecated in EmbedVideo 2.0. Please convert your parser function tag to #ev.",
 	"embedvideo-error-container": "The parameter provided for 'container' is invalid.",
+	"embedvideo-error-poster-transform": "EmbedVideo could not create a thumbnail for the poster \"$1\".",
 	"embedvideo-video-short-desc": "$1, $2x$3",
 	"embedvideo-video-long-desc": "$1, $2 codec, length $3, $4x$5 pixels, $6 overall",
 	"embedvideo-audio-short-desc": "$1",

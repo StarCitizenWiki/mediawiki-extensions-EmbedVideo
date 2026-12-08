@@ -69,6 +69,7 @@
 	"embedvideo-error-unknown": "Error message for unknown error. $1 is the error details.",
 	"embedvideo-error-evp_deprecated": "Error message indicating #evp parser function is deprecated.",
 	"embedvideo-error-container": "Error message for invalid container parameter.",
+	"embedvideo-error-poster-transform": "Error when creating a thumbnail for an embed poster fails. $1 is the poster file name.",
 	"embedvideo-video-short-desc": "{{Optional}}",
 	"embedvideo-video-long-desc": "Long description format for video. $1 is service, $2 is codec, $3 is length, $4 is width, $5 is height, $6 is overall description.",
 	"embedvideo-audio-short-desc": "{{Optional}}",

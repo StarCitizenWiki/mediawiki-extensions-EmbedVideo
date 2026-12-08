@@ -5,12 +5,17 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\EmbedVideo\Tests;
 
 use Exception;
+use LocalFile;
+use LocalRepo;
 use MediaWiki\Extension\EmbedVideo\EmbedVideo;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Parser\PPCustomFrame_Hash;
 use MediaWiki\Parser\PPFrame_Hash;
+use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
+use RepoGroup;
+use RuntimeException;
 
 /**
  * @group EmbedVideo
@@ -506,6 +511,79 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEV
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::output
+	 * @dataProvider provideConsentScreenModes
+	 */
+	public function testParseEVReportsPosterTransformFailureInline( bool|string $consent ): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', $consent );
+		$this->setContentLang( 'en' );
+		$file = $this->createMock( LocalFile::class );
+		$file->method( 'transform' )->willReturn( false );
+		$this->mockLocalPosterLookup( $file );
+
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$html = $this->getParser()->parse(
+			"Before the embed.\n\n{{#ev:archiveorg|example|poster=Example & Poster.jpg}}\n\nAfter the embed.",
+			Title::makeTitle( NS_MAIN, 'Poster error test' ),
+			$options
+		)->getRawText();
+
+		$this->assertStringContainsString( 'Before the embed.', $html );
+		$this->assertStringContainsString(
+			'<span class="error">EmbedVideo could not create a thumbnail for the poster ' .
+			'"Example &amp; Poster.jpg".</span>',
+			$html
+		);
+		$this->assertStringContainsString( 'After the embed.', $html );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::output
+	 */
+	public function testOutputPropagatesUnexpectedPosterException(): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', true );
+		$exception = new RuntimeException( 'Unexpected transform exception' );
+		$file = $this->createMock( LocalFile::class );
+		$file->method( 'transform' )->willThrowException( $exception );
+		$this->mockLocalPosterLookup( $file );
+
+		$embed = new EmbedVideo( null, [
+			'service' => 'archiveorg',
+			'id' => 'example',
+			'poster' => 'ExamplePoster.jpg',
+		], true );
+
+		$this->expectExceptionObject( $exception );
+		$embed->output();
+	}
+
+	public static function provideConsentScreenModes(): iterable {
+		yield 'ask for consent' => [ true ];
+		yield 'remember consent' => [ 'remember' ];
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEV
+	 */
+	public function testParseEVIgnoresMissingPosterWhenConsentIsOff(): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', false );
+		$this->mockLocalPosterLookup( false );
+		$parser = $this->getParser();
+
+		$output = EmbedVideo::parseEV(
+			$parser,
+			$this->getFrame( $parser ),
+			[ 'archiveorg', 'example', 'poster=MissingPoster.jpg' ]
+		);
+
+		$html = $this->resolveHtml( $parser, $output );
+		$this->assertStringContainsString( '<iframe ', $html );
+		$this->assertStringContainsString( 'src="//archive.org/embed/example"', $html );
+	}
+
+	/**
 	 * Ensure <evlplayer> without defaultid renders a visible placeholder container
 	 * using the videolink service and the correct player class.
 	 *
@@ -568,6 +646,14 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 			'class="embedvideo evlplayer evlplayer-explicit-player"',
 			$this->resolveHtml( $parser, $output )
 		);
+	}
+
+	private function mockLocalPosterLookup( LocalFile|false $file ): void {
+		$localRepo = $this->createMock( LocalRepo::class );
+		$localRepo->method( 'findFile' )->willReturn( $file );
+		$repoGroup = $this->createMock( RepoGroup::class );
+		$repoGroup->method( 'getLocalRepo' )->willReturn( $localRepo );
+		$this->setService( 'RepoGroup', $repoGroup );
 	}
 
 	/**

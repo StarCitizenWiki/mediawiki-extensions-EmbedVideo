@@ -13,7 +13,6 @@ use MediaWiki\Html\Html;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\PPFrame;
-use RuntimeException;
 
 class EmbedVideo {
 	/**
@@ -294,7 +293,7 @@ class EmbedVideo {
 	}
 
 	/**
-	 * Outputs the iframe or error message
+	 * Outputs the embed or an inline error for a known embed failure
 	 *
 	 * @return array
 	 */
@@ -496,12 +495,9 @@ class EmbedVideo {
 			throw EmbedVideoException::newWithHtml( $this->errorBoxHtml( 'valignment', $vAlignment ) );
 		}
 
-		if ( !empty( $cover ?? $poster ?? '' ) ) {
-			try {
-				$this->service->setLocalThumb( $cover ?? $poster );
-			} catch ( EmbedVideoException | RuntimeException $e ) {
-				wfLogWarning( $e->getMessage() );
-			}
+		$poster = $cover ?? $poster;
+		if ( !empty( $poster ) && $this->showsConsentScreen() ) {
+			$this->service->setLocalThumb( $poster );
 		}
 
 		$this->service->setTitle( $title );
@@ -635,10 +631,14 @@ class EmbedVideo {
 			'style' => $styleString,
 			'service' => $serviceString,
 			'autoresize' => $this->args['autoresize'] === true,
-			// phpcs:ignore Generic.Files.LineLength.TooLong
-			'withConsent' => !( $this->service instanceof OEmbedServiceInterface ) && $this->config->get( 'EmbedVideoRequireConsent' ),
+			'withConsent' => $this->showsConsentScreen(),
 			'description' => $this->description,
 		];
+	}
+
+	private function showsConsentScreen(): bool {
+		return !( $this->service instanceof OEmbedServiceInterface )
+			&& $this->config->get( 'EmbedVideoRequireConsent' );
 	}
 
 	/**

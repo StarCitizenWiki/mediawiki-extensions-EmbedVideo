@@ -4,10 +4,16 @@ declare( strict_types=1 );
 
 namespace MediaWiki\Extension\EmbedVideo\Tests\EmbedService\YouTube;
 
+use ForeignAPIRepo;
+use LocalFile;
+use LocalRepo;
+use MediaTransformOutput;
 use MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService;
 use MediaWiki\Extension\EmbedVideo\EmbedVideoException;
+use MediaWiki\Interwiki\InterwikiLookup;
+use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
-use RuntimeException;
+use RepoGroup;
 
 /**
  * @group EmbedVideo
@@ -371,16 +377,80 @@ class AbstractEmbedServiceTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::setLocalThumb
-	 * @return void
 	 */
-	public function testSetLocalThumb() {
-		if ( version_compare( MW_VERSION, '1.41.0', '>=' ) ) {
-			$this->expectException( RuntimeException::class );
-		} else {
-			$this->expectException( EmbedVideoException::class );
-		}
+	public function testSetLocalThumbDoesNotLookUpMissingFileOnCommons(): void {
+		$localRepo = $this->createMock( LocalRepo::class );
+		$localRepo->expects( $this->once() )->method( 'findFile' )->willReturn( false );
+		$commonsRepo = $this->createMock( ForeignAPIRepo::class );
+		$commonsRepo->expects( $this->never() )->method( 'findFile' );
 
+		$localInfo = [ 'class' => LocalRepo::class, 'name' => 'local' ];
+		$commonsInfo = [ 'class' => ForeignAPIRepo::class, 'name' => 'wikimediacommons' ];
+		$services = $this->getServiceContainer();
+		$repoGroup = $this->getMockBuilder( RepoGroup::class )
+			->setConstructorArgs( [
+				$localInfo,
+				[ $commonsInfo ],
+				$services->getMainWANObjectCache(),
+				$services->getMimeAnalyzer(),
+			] )
+			->onlyMethods( [ 'newRepo' ] )
+			->getMock();
+		$repoGroup->method( 'newRepo' )->willReturnMap( [
+			[ $localInfo, $localRepo ],
+			[ $commonsInfo, $commonsRepo ],
+		] );
+		$this->setService( 'RepoGroup', $repoGroup );
+
+		$this->expectException( EmbedVideoException::class );
 		$this->service->setLocalThumb( 'FooFile.jpg' );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::setLocalThumb
+	 */
+	public function testSetLocalThumbWhenTransformFails(): void {
+		$transform = $this->createMock( MediaTransformOutput::class );
+		$transform->method( 'isError' )->willReturn( true );
+		$file = $this->createMock( LocalFile::class );
+		$file->method( 'transform' )->willReturn( $transform );
+		$this->mockLocalPoster( 'FooFile.jpg', $file );
+
+		$this->expectException( EmbedVideoException::class );
+		$this->service->setLocalThumb( 'FooFile.jpg' );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::setLocalThumb
+	 */
+	public function testSetLocalThumbRejectsInterwikiPoster(): void {
+		$interwikiLookup = $this->createMock( InterwikiLookup::class );
+		$interwikiLookup->method( 'isValidInterwiki' )->willReturnCallback(
+			static fn ( string $prefix ) => $prefix === 'otherwiki'
+		);
+		$this->setService( 'InterwikiLookup', $interwikiLookup );
+		$transform = $this->createMock( MediaTransformOutput::class );
+		$transform->method( 'isError' )->willReturn( false );
+		$transform->method( 'getUrl' )->willReturn( '/poster.jpg' );
+		$file = $this->createMock( LocalFile::class );
+		$file->method( 'transform' )->willReturn( $transform );
+		$this->mockLocalPoster( 'ExamplePoster.jpg', $file );
+
+		$this->service->setLocalThumb( 'ExamplePoster.jpg' );
+		$this->assertSame( $transform, $this->service->getLocalThumb() );
+
+		$this->expectException( EmbedVideoException::class );
+		$this->service->setLocalThumb( 'otherwiki:ExamplePoster.jpg' );
+	}
+
+	private function mockLocalPoster( string $name, LocalFile $file ): void {
+		$localRepo = $this->createMock( LocalRepo::class );
+		$localRepo->method( 'findFile' )->willReturnCallback(
+			static fn ( Title $title ) => $title->getDBkey() === $name ? $file : false
+		);
+		$repoGroup = $this->createMock( RepoGroup::class );
+		$repoGroup->method( 'getLocalRepo' )->willReturn( $localRepo );
+		$this->setService( 'RepoGroup', $repoGroup );
 	}
 
 	/**

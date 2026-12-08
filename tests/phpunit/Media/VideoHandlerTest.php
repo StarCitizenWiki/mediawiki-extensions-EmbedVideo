@@ -4,14 +4,17 @@ declare( strict_types=1 );
 
 namespace MediaWiki\Extension\EmbedVideo\Tests\Media;
 
+use BadMethodCallException;
 use LocalFile;
+use LocalRepo;
+use MediaTransformError;
 use MediaTransformOutput;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\EmbedVideo\Media\TransformOutput\VideoEmbedTransformOutput;
 use MediaWiki\Extension\EmbedVideo\Media\TransformOutput\VideoTransformOutput;
 use MediaWiki\Extension\EmbedVideo\Media\VideoHandler;
+use MediaWiki\Interwiki\InterwikiLookup;
 use MediaWiki\Title\Title;
-use MediaWiki\Title\TitleFactory;
 use MediaWiki\Utils\UrlUtils;
 use RepoGroup;
 
@@ -166,65 +169,120 @@ class VideoHandlerTest extends \MediaWikiIntegrationTestCase {
 	}
 
 	/**
-	 * @covers \MediaWiki\Extension\EmbedVideo\Media\VideoHandler::normaliseParams
-	 * @return void
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\VideoHandler::doTransform
 	 */
-	public function testNormaliseParamsPoster() {
-		$this->markTestSkipped( 'Somehow: Class "MediaWiki\\Title\\TitleFactory" does not exist on MW1_39' );
-
-		$this->overrideConfigValues( [
-			'EmbedVideoLazyLoadLocalVideos' => 'custom-val',
-		] );
+	public function testDoTransformRendersLocalPoster(): void {
+		$this->overrideConfigValue( 'EmbedVideoUseEmbedStyleForLocalVideos', false );
+		$this->setService( 'UrlUtils', new UrlUtils( [ UrlUtils::SERVER => 'https://media.example.test' ] ) );
+		$this->mockPosterLookup( $this->makePosterThumbnail( '/poster.jpg' ) );
 
 		$handler = new VideoHandler();
-		$params = [
+		$output = $handler->doTransform( $this->getVideoFileMock(), '', '', [
 			'poster' => 'ExamplePoster.jpg',
-		];
+			'width' => 320,
+		] );
 
-		$titleMock = $this->getMockBuilder( Title::class )->disableOriginalConstructor()->getMock();
-		$titleMock->method( 'exists' )->willReturn( true );
+		$this->assertStringContainsString( 'poster="https://media.example.test/poster.jpg"', $output->toHtml() );
+	}
 
-		$titleFactoryMock = $this->getMockBuilder( TitleFactory::class )
-			->disableOriginalConstructor()
-			->onlyMethods( [ 'newFromText' ] )
-			->getMock();
-		$titleFactoryMock->expects( $this->once() )
-			->method( 'newFromText' )
-			->with( 'ExamplePoster.jpg', NS_FILE )
-			->willReturn( $titleMock );
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\VideoHandler::doTransform
+	 */
+	public function testDoTransformDoesNotLookUpMissingPosterInOtherRepos(): void {
+		$this->overrideConfigValue( 'EmbedVideoUseEmbedStyleForLocalVideos', false );
+		$this->mockPosterLookup( null );
 
-		$output = $this->getMockBuilder( MediaTransformOutput::class )->getMock();
-		$output->expects( $this->once() )->method( 'getUrl' )->willReturn( 'http://localhost' );
+		$handler = new VideoHandler();
+		$output = $handler->doTransform( $this->getVideoFileMock(), '', '', [
+			'poster' => 'MissingPoster.jpg',
+			'width' => 320,
+		] );
 
-		$file = $this->getMockBuilder( LocalFile::class )
-			->disableOriginalConstructor()
-			->onlyMethods( [ 'transform', 'getWidth', 'getHeight', 'getFullUrl' ] )
-			->getMock();
-		$file->expects( $this->once() )
-			->method( 'transform' )
-			->willReturn( $output );
-		$file->method( 'getWidth' )->willReturn( 1920 );
-		$file->method( 'getHeight' )->willReturn( 1080 );
-		$file->method( 'getFullUrl' )->willReturn( 'https://example.org/foo.mp4' );
+		$this->assertInstanceOf( VideoTransformOutput::class, $output );
+		$this->assertStringNotContainsString( 'poster=', $output->toHtml() );
+	}
 
-		$repoMock = $this->getMockBuilder( RepoGroup::class )->disableOriginalConstructor()->getMock();
-		$repoMock->expects( $this->once() )
-			->method( 'findFile' )
-			->willReturn( $file );
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\VideoHandler::doTransform
+	 */
+	public function testDoTransformIgnoresInterwikiPoster(): void {
+		$this->overrideConfigValue( 'EmbedVideoUseEmbedStyleForLocalVideos', false );
+		$interwikiLookup = $this->createMock( InterwikiLookup::class );
+		$interwikiLookup->method( 'isValidInterwiki' )->willReturnCallback(
+			static fn ( string $prefix ) => $prefix === 'otherwiki'
+		);
+		$this->setService( 'InterwikiLookup', $interwikiLookup );
+		$thumbnail = $this->makePosterThumbnail( 'https://media.example.test/poster.jpg' );
+		$file = $this->createMock( LocalFile::class );
+		$file->method( 'transform' )->willReturn( $thumbnail );
+		$localRepo = $this->createMock( LocalRepo::class );
+		$localRepo->method( 'findFile' )->willReturnCallback(
+			static fn ( Title $title ) => $title->getDBkey() === 'ExamplePoster.jpg' ? $file : false
+		);
+		$this->mockPosterRepoGroup( $localRepo );
 
-		$urlMock = $this->getMockBuilder( UrlUtils::class )->disableOriginalConstructor()->getMock();
-		$urlMock->expects( $this->once() )
-			->method( 'expand' )
-			->with( 'http://localhost' )
-			->willReturn( 'expanded-url' );
+		$handler = new VideoHandler();
+		$output = $handler->doTransform( $this->getVideoFileMock(), '', '', [
+			'poster' => 'otherwiki:ExamplePoster.jpg',
+			'width' => 320,
+		] );
 
-		$this->setService( 'RepoGroup', $repoMock );
-		$this->setService( 'TitleFactory', $titleFactoryMock );
-		$this->setService( 'UrlUtils', $urlMock );
+		$this->assertInstanceOf( VideoTransformOutput::class, $output );
+		$this->assertStringNotContainsString( 'poster=', $output->toHtml() );
+	}
 
-		$handler->normaliseParams( $file, $params );
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\VideoHandler::doTransform
+	 */
+	public function testDoTransformPreservesPosterTransformError(): void {
+		$error = new MediaTransformError( 'thumbnail_error', 320, 0, wfMessage( 'thumbnail-dest-create' ) );
+		$this->mockPosterLookup( $error );
 
-		$this->assertEquals( 'expanded-url', $params['posterUrl'] );
+		$handler = new VideoHandler();
+		$output = $handler->doTransform( $this->getVideoFileMock(), '', '', [
+			'poster' => 'ExamplePoster.jpg',
+			'width' => 320,
+		] );
+
+		$this->assertSame( $error, $output );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\VideoHandler::doTransform
+	 * @dataProvider provideUnusablePosterTransforms
+	 */
+	public function testDoTransformReportsUnusablePosterTransform( string|false|null $url ): void {
+		$transform = $url === null ? false : $this->makePosterThumbnail( $url );
+		$this->mockPosterLookup( $transform );
+
+		$handler = new VideoHandler();
+		$output = $handler->doTransform( $this->getVideoFileMock(), '', '', [
+			'poster' => 'ExamplePoster.jpg',
+			'width' => 320,
+		] );
+
+		$this->assertInstanceOf( MediaTransformError::class, $output );
+		$this->assertSame( 'thumbnail_error', $output->getMsg()->getKey() );
+	}
+
+	public static function provideUnusablePosterTransforms(): iterable {
+		yield 'transform failed' => [ null ];
+		yield 'transform has no URL' => [ false ];
+		yield 'transform has an empty URL' => [ '' ];
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\VideoHandler::doTransform
+	 */
+	public function testDoTransformPropagatesPosterUrlExpansionException(): void {
+		$this->setService( 'UrlUtils', new UrlUtils() );
+		$this->mockPosterLookup( $this->makePosterThumbnail( '/poster.jpg' ) );
+
+		$this->expectException( BadMethodCallException::class );
+		( new VideoHandler() )->doTransform( $this->getVideoFileMock(), '', '', [
+			'poster' => 'ExamplePoster.jpg',
+			'width' => 320,
+		] );
 	}
 
 	/**
@@ -487,6 +545,35 @@ class VideoHandlerTest extends \MediaWikiIntegrationTestCase {
 
 		$this->assertSame( 10.0, $handler->getLength( $this->getVideoFileMock( [ 'duration' => '10' ] ) ) );
 		$this->assertSame( 0.0, $handler->getLength( $this->getVideoFileMock() ) );
+	}
+
+	private function makePosterThumbnail( string|false $url ): MediaTransformOutput {
+		$transform = $this->createMock( MediaTransformOutput::class );
+		$transform->method( 'isError' )->willReturn( false );
+		$transform->method( 'getUrl' )->willReturn( $url );
+		return $transform;
+	}
+
+	private function mockPosterLookup( MediaTransformOutput|false|null $transform ): void {
+		$file = false;
+		if ( $transform !== null ) {
+			$file = $this->createMock( LocalFile::class );
+			$file->expects( $this->once() )
+				->method( 'transform' )
+				->with( [ 'width' => 320 ] )
+				->willReturn( $transform );
+		}
+
+		$localRepo = $this->createMock( LocalRepo::class );
+		$localRepo->expects( $this->once() )->method( 'findFile' )->willReturn( $file );
+		$this->mockPosterRepoGroup( $localRepo );
+	}
+
+	private function mockPosterRepoGroup( LocalRepo $localRepo ): void {
+		$repoGroup = $this->createMock( RepoGroup::class );
+		$repoGroup->expects( $this->never() )->method( 'findFile' );
+		$repoGroup->method( 'getLocalRepo' )->willReturn( $localRepo );
+		$this->setService( 'RepoGroup', $repoGroup );
 	}
 
 	/**
