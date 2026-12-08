@@ -528,7 +528,7 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 			"Before the embed.\n\n{{#ev:archiveorg|example|poster=Example & Poster.jpg}}\n\nAfter the embed.",
 			Title::makeTitle( NS_MAIN, 'Poster error test' ),
 			$options
-		)->getRawText();
+		)->getContentHolderText();
 
 		$this->assertStringContainsString( 'Before the embed.', $html );
 		$this->assertStringContainsString(
