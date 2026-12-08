@@ -5,6 +5,8 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\EmbedVideo\EmbedService;
 
 final class SoundCloud extends AbstractEmbedService {
+	private const PLAYER_URL = 'https://w.soundcloud.com/player/';
+
 	/**
 	 * @inheritDoc
 	 */
@@ -15,9 +17,32 @@ final class SoundCloud extends AbstractEmbedService {
 	/**
 	 * @inheritDoc
 	 */
+	public function getUrl(): string {
+		$options = array_replace( $this->getDefaultOptions(), $this->urlArgs );
+		$query = [ 'url' => $this->getId() ] + $options;
+		return self::PLAYER_URL . '?' . http_build_query( $query, arg_separator: '&' );
+	}
+
+	/**
+	 * @inheritDoc
+	 */
 	public function getBaseUrl(): string {
-		// phpcs:ignore Generic.Files.LineLength.TooLong
-		return 'https://w.soundcloud.com/player/?url=%1$s&amp;auto_play=false&amp;hide_related=false&amp;show_comments=true&amp;show_user=true&amp;show_reposts=false&amp;visual=true';
+		$options = http_build_query( $this->getDefaultOptions(), arg_separator: '&' );
+		return self::PLAYER_URL . '?url=%1$s&' . $options;
+	}
+
+	/**
+	 * @return string[]
+	 */
+	private function getDefaultOptions(): array {
+		return [
+			'auto_play' => 'false',
+			'hide_related' => 'false',
+			'show_comments' => 'true',
+			'show_user' => 'true',
+			'show_reposts' => 'false',
+			'visual' => 'true',
+		];
 	}
 
 	/**
