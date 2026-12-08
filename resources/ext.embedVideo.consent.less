@@ -131,8 +131,23 @@
 		text-align: center;
 
 		&__link {
-			color: #eaf3ff;
 			text-decoration: underline;
+
+			&,
+			&:visited,
+			&:hover,
+			&:focus,
+			&:active {
+				color: #eaf3ff;
+			}
+
+			&:hover {
+				text-decoration-thickness: 2px;
+			}
+
+			&:active {
+				text-decoration-style: double;
+			}
 		}
 
 		&__buttons {
