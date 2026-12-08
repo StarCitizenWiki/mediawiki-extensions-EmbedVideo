@@ -146,15 +146,17 @@ class EmbedVideoHooks implements
 			wfLogWarning( $e->getMessage() );
 		}
 
-		$enabledServices = $this->config->get( 'EmbedVideoEnabledServices' );
-		$checkEnabledServices = !empty( $enabledServices );
+		$enabledServices = array_map(
+			EmbedServiceFactory::getCanonicalName( ... ),
+			$this->config->get( 'EmbedVideoEnabledServices' ) ?: []
+		);
 
 		foreach ( EmbedServiceFactory::getAvailableServices() as $service ) {
 			try {
 				$name = $service::getServiceName();
 
 				// Skip disabled services
-				if ( $checkEnabledServices && !in_array( $name, $enabledServices, true ) ) {
+				if ( $enabledServices !== [] && !in_array( $name, $enabledServices, true ) ) {
 					continue;
 				}
 

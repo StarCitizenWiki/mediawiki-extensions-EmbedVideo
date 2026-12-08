@@ -37,6 +37,33 @@ use MediaWiki\Extension\EmbedVideo\EmbedVideoException;
 
 final class EmbedServiceFactory {
 
+	/** @var array<string, string> */
+	private const SERVICE_ALIASES = [
+		'applemusic' => 'applemusictrack',
+		'archive' => 'archiveorg',
+		'archive.org' => 'archiveorg',
+		'deezer' => 'deezertrack',
+		'deezerpodcast' => 'deezershow',
+		'deezerpodcastepisode' => 'deezerepisode',
+		'embed.nicovideo' => 'niconico',
+		'embed.reddit' => 'reddit',
+		'external' => 'externalvideo',
+		'media.ccc' => 'ccc',
+		'media.ccc.de' => 'ccc',
+		'nicovideo' => 'niconico',
+		'player.bilibili' => 'bilibili',
+		'qobuz' => 'qobuztrack',
+		'reddit.com' => 'reddit',
+		'spotify' => 'spotifytrack',
+		'spotifypodcast' => 'spotifyshow',
+		'spotifypodcastepisode' => 'spotifyepisode',
+		'tidal' => 'tidaltrack',
+		'tv.naver' => 'navertv',
+		'v.qq' => 'tencentvideo',
+		'vkvideo' => 'vk',
+		'www.reddit' => 'reddit',
+	];
+
 	/**
 	 * List of all available services
 	 *
@@ -100,12 +127,23 @@ final class EmbedServiceFactory {
 	];
 
 	/**
+	 * Normalize a service name or alias without creating the service.
+	 *
+	 * @param string $serviceName
+	 * @return string
+	 */
+	public static function getCanonicalName( string $serviceName ): string {
+		$serviceName = strtolower( $serviceName );
+		return self::SERVICE_ALIASES[$serviceName] ?? $serviceName;
+	}
+
+	/**
 	 * @param string $serviceName
 	 * @param string $id
 	 * @return AbstractEmbedService
 	 */
 	public static function newFromName( string $serviceName, string $id ): AbstractEmbedService {
-		switch ( strtolower( $serviceName ) ) {
+		switch ( self::getCanonicalName( $serviceName ) ) {
 			case 'alugha':
 				return new Alugha( $id );
 
@@ -124,25 +162,19 @@ final class EmbedServiceFactory {
 			case 'applemusicplaylist':
 				return new AppleMusicPlaylist( $id );
 
-			case 'applemusic':
 			case 'applemusictrack':
 				return new AppleMusicTrack( $id );
 
-			case 'archive':
 			case 'archiveorg':
-			case 'archive.org':
 				return new ArchiveOrg( $id );
 
 			case 'bandcamp':
 				return new Bandcamp( $id );
 
 			case 'bilibili':
-			case 'player.bilibili':
 				return new Bilibili( $id );
 
 			case 'ccc':
-			case 'media.ccc':
-			case 'media.ccc.de':
 				return new Ccc( $id );
 
 			case 'dailymotion':
@@ -157,19 +189,15 @@ final class EmbedServiceFactory {
 			case 'deezerplaylist':
 				return new DeezerPlaylist( $id );
 
-			case 'deezerpodcast':
 			case 'deezershow':
 				return new DeezerShow( $id );
 
-			case 'deezerpodcastepisode':
 			case 'deezerepisode':
 				return new DeezerEpisode( $id );
 
-			case 'deezer':
 			case 'deezertrack':
 				return new DeezerTrack( $id );
 
-			case 'external':
 			case 'externalvideo':
 				return new ExternalVideo( $id );
 
@@ -177,12 +205,9 @@ final class EmbedServiceFactory {
 				return new Loom( $id );
 
 			case 'navertv':
-			case 'tv.naver':
 				return new NaverTV( $id );
 
-			case 'nicovideo':
 			case 'niconico':
-			case 'embed.nicovideo':
 				return new Niconico( $id );
 
 			case 'podbean':
@@ -191,14 +216,10 @@ final class EmbedServiceFactory {
 			case 'qobuzalbum':
 				return new QobuzAlbum( $id );
 
-			case 'qobuz':
 			case 'qobuztrack':
 				return new QobuzTrack( $id );
 
 			case 'reddit':
-			case 'reddit.com':
-			case 'www.reddit':
-			case 'embed.reddit':
 				return new Reddit( $id );
 
 			case 'sharepoint':
@@ -213,18 +234,15 @@ final class EmbedServiceFactory {
 			case 'spotifyartist':
 				return new SpotifyArtist( $id );
 
-			case 'spotifypodcast':
 			case 'spotifyshow':
 				return new SpotifyShow( $id );
 
-			case 'spotifypodcastepisode':
 			case 'spotifyepisode':
 				return new SpotifyEpisode( $id );
 
 			case 'spotifyplaylist':
 				return new SpotifyPlaylist( $id );
 
-			case 'spotify':
 			case 'spotifytrack':
 				return new SpotifyTrack( $id );
 
@@ -235,7 +253,6 @@ final class EmbedServiceFactory {
 				return new TakhteSefid( $id );
 
 			case 'tencentvideo':
-			case 'v.qq':
 				return new TencentVideo( $id );
 
 			case 'tidalalbum':
@@ -244,7 +261,6 @@ final class EmbedServiceFactory {
 			case 'tidalmix':
 				return new TidalMix( $id );
 
-			case 'tidal':
 			case 'tidaltrack':
 				return new TidalTrack( $id );
 
@@ -270,7 +286,6 @@ final class EmbedServiceFactory {
 				return new Vimeo( $id );
 
 			case 'vk':
-			case 'vkvideo':
 				return new Vk( $id );
 
 			case 'wistia':

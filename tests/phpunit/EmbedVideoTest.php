@@ -273,7 +273,7 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::init
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::addModules
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::makeHtmlFormatConfig
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::error
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::errorBoxHtml
 	 * @return void
 	 * @throws Exception
 	 */
@@ -301,7 +301,7 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::init
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::addModules
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::makeHtmlFormatConfig
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::error
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::errorBoxHtml
 	 * @return void
 	 * @throws Exception
 	 */
@@ -444,6 +444,7 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 	 * @throws Exception
 	 */
 	public function testParseEVLYouTube() {
+		$this->overrideConfigValue( 'EmbedVideoEnabledServices', [ 'youtube' ] );
 		$parser = $this->getParser();
 
 		$output = EmbedVideo::parseEVL(
@@ -460,6 +461,48 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
         // phpcs:ignore Generic.Files.LineLength.TooLong
 		$this->assertStringContainsString( '<a data-mw-iframeconfig="', $output[0] );
 		$this->assertStringContainsString( 'Test Text', $output[0] );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEVL
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::init
+	 */
+	public function testParseEVLRespectsEnabledServices(): void {
+		$this->overrideConfigValue( 'EmbedVideoEnabledServices', [ 'vimeo' ] );
+		$parser = $this->getParser();
+
+		$output = EmbedVideo::parseEVL(
+			$parser,
+			$this->getFrame( $parser ),
+			[ 'pSsYTj9kCHE', 'text=Test Text' ]
+		);
+
+		$this->assertStringContainsString( 'class="errorbox"', $output[0] );
+		$this->assertSame( [], $parser->getOutput()->getExtraCSPDefaultSrcs() );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEVL
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::init
+	 * @dataProvider provideAllowedServiceAliases
+	 */
+	public function testParseEVLAllowsServiceAliases( string $enabledService, string $requestedService ): void {
+		$this->overrideConfigValue( 'EmbedVideoEnabledServices', [ $enabledService ] );
+		$parser = $this->getParser();
+
+		$output = EmbedVideo::parseEVL(
+			$parser,
+			$this->getFrame( $parser ),
+			[ 'example', 'text=Test Text', "service=$requestedService" ]
+		);
+
+		$this->assertStringContainsString( '<a data-mw-iframeconfig="', $output[0] );
+		$this->assertStringContainsString( '//archive.org/embed/example', $output[0] );
+	}
+
+	public static function provideAllowedServiceAliases(): iterable {
+		yield 'requested alias' => [ 'archiveorg', 'archive' ];
+		yield 'configured alias' => [ 'Archive.Org', 'archiveorg' ];
 	}
 
 	/**

@@ -148,9 +148,7 @@ class EmbedVideoHooksTest extends MediaWikiIntegrationTestCase {
 	 */
 	public function testAddFunctionHooksPartial() {
 		$this->overrideConfigValues( [
-			'EmbedVideoEnabledServices' => [
-				'youtube'
-			]
+			'EmbedVideoEnabledServices' => [ 'youtube', 'archive' ]
 		] );
 
 		$hooks = new EmbedVideoHooks(
@@ -166,7 +164,7 @@ class EmbedVideoHooksTest extends MediaWikiIntegrationTestCase {
 		$tags = $parser->getTags();
 
 		foreach ( $names as $service ) {
-			if ( $service === 'youtube' ) {
+			if ( in_array( $service, [ 'youtube', 'archiveorg' ], true ) ) {
 				$this->assertContains( $service, $tags );
 			} else {
 				$this->assertNotContains( $service, $tags );

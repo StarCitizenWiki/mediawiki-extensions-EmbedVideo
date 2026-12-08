@@ -5,7 +5,6 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\EmbedVideo;
 
 use MediaWiki\Config\Config;
-use MediaWiki\Config\ConfigException;
 use MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService;
 use MediaWiki\Extension\EmbedVideo\EmbedService\EmbedHtmlFormatter;
 use MediaWiki\Extension\EmbedVideo\EmbedService\EmbedServiceFactory;
@@ -179,7 +178,6 @@ class EmbedVideo {
 
 		try {
 			$ev->init();
-			$ev->addModules();
 
 			if ( empty( $ev->args['text'] ) ) {
 				throw EmbedVideoException::newWithHtml( $ev->errorBoxHtml( 'missingparams', $ev->args['service'] ) );
@@ -191,6 +189,8 @@ class EmbedVideo {
 				'isHTML' => true
 			];
 		}
+
+		$ev->addModules();
 
 		$linkConfig = [
 			'data-mw-iframeconfig' => $ev->service->getIframeConfig( $ev->args['width'], $ev->args['height'] ),
@@ -299,17 +299,6 @@ class EmbedVideo {
 	 * @return array
 	 */
 	public function output(): array {
-		$service = $this->args['service'] ?? null;
-
-		try {
-			$enabledServices = $this->config->get( 'EmbedVideoEnabledServices' ) ?? [];
-			if ( !empty( $enabledServices ) && !in_array( $service, $enabledServices, true ) ) {
-				return $this->error( 'service', sprintf( '%s (as it is disabled)', $service ) );
-			}
-		} catch ( ConfigException $e ) {
-			// Pass through
-		}
-
 		try {
 			$this->init();
 		} catch ( EmbedVideoException $e ) {
@@ -410,23 +399,6 @@ class EmbedVideo {
 	}
 
 	/**
-	 * Error Handler
-	 *
-	 * @param string $type [Optional] Error Type; Multiple arguments to be retrieved with func_get_args().
-	 * @return array Printable Error Message
-	 */
-	private function error( $type = 'unknown' ): array {
-		$arguments = func_get_args();
-		array_shift( $arguments );
-
-		return [
-			$this->errorBoxHtml( $type, ...$arguments ),
-			'noparse' => true,
-			'isHTML' => true,
-		];
-	}
-
-	/**
 	 * Build the HTML markup for an error box.
 	 *
 	 * @param string $type
@@ -464,6 +436,22 @@ class EmbedVideo {
 			'title' => $title,
 		] = $this->args;
 
+		if ( !$service || !$id ) {
+			throw EmbedVideoException::newWithHtml( $this->errorBoxHtml( 'missingparams', $service, $id ) );
+		}
+
+		$enabledServices = $this->config->has( 'EmbedVideoEnabledServices' )
+			? $this->config->get( 'EmbedVideoEnabledServices' )
+			: [];
+		if ( !empty( $enabledServices ) ) {
+			$enabledServices = array_map( EmbedServiceFactory::getCanonicalName( ... ), $enabledServices );
+			if ( !in_array( EmbedServiceFactory::getCanonicalName( $service ), $enabledServices, true ) ) {
+				throw EmbedVideoException::newWithHtml(
+					$this->errorBoxHtml( 'service', sprintf( '%s (as it is disabled)', $service ) )
+				);
+			}
+		}
+
 		$rpl = fn( $input ) => preg_replace( '/[a-z]/i', '', (string)$input );
 
 		// Height only
@@ -474,10 +462,6 @@ class EmbedVideo {
 			[ $width, $height ] = array_map( fn( $dim ) => $rpl( $dim ), array_filter( explode( 'x', $dimensions ) ) );
 		} elseif ( is_numeric( $rpl( $dimensions ) ) ) {
 			$width = $dimensions;
-		}
-
-		if ( !$service || !$id ) {
-			throw EmbedVideoException::newWithHtml( $this->errorBoxHtml( 'missingparams', $service, $id ) );
 		}
 
 		$this->service = EmbedServiceFactory::newFromName( $service, $id );
