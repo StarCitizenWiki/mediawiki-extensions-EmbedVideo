@@ -98,6 +98,7 @@ final class EmbedServiceFactory {
 		QobuzTrack::class,
 		Reddit::class,
 		SharePoint::class,
+		Soop::class,
 		SoundCloud::class,
 		SpotifyAlbum::class,
 		SpotifyArtist::class,
@@ -228,6 +229,9 @@ final class EmbedServiceFactory {
 
 			case 'sharepoint':
 				return new SharePoint( $id );
+
+			case 'soop':
+				return new Soop( $id );
 
 			case 'soundcloud':
 				return new SoundCloud( $id );

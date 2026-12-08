@@ -34,6 +34,7 @@
 	"embedvideo-service-qobuz": "{{Optional}}\nThe name of Qobuz, a subscription-based music streaming service, see https://www.qobuz.com/.",
 	"embedvideo-service-reddit": "{{Optional}}\n\nThe name of Reddit, a social media service, see https://www.reddit.com/.",
 	"embedvideo-service-sharepoint": "{{Optional}}\nThe name of SharePoint, a web-based document management platform, see https://microsoft.sharepoint.com/.",
+	"embedvideo-service-soop": "{{Optional}}\nThe name of SOOP, a video streaming service, see https://www.sooplive.com/.",
 	"embedvideo-service-soundcloud": "{{Optional}}\nThe name of SoundCloud, a subscription-based music streaming and music publishing service, see https://soundcloud.com/.",
 	"embedvideo-service-spotify": "{{Optional}}\nThe name of Spotify, a subscription-based music streaming service, see https://spotify.com/.",
 	"embedvideo-service-substack": "{{Optional}}\nThe name of Substack, a social media service, see https://substack.com/.",
