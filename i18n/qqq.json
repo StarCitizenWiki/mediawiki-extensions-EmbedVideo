@@ -39,6 +39,7 @@
 	"embedvideo-service-takhtesefid": "{{Optional}}\nThe name of Takhtesefid, an educational and informational video hosting service, see https://takhtesefid.org/.",
 	"embedvideo-service-tencentvideo": "{{Optional}}\nThe name of Tencent Video, a video streaming service, see https://v.qq.com/.",
 	"embedvideo-service-tidal": "{{Optional}}\nThe name of Tidal, a subscription-based Hi-Fi music streaming service, see https://tidal.com/.",
+    "embedvideo-service-tiktok": "{{Optional}}\nThe name of TikTok, a video streaming service, see https://tiktok.com/.",
 	"embedvideo-service-twitch": "{{Optional}}\nThe name of Twitch, a live streaming website, see https://twitch.tv/.",
 	"embedvideo-service-videolink": "{{Optional}}",
 	"embedvideo-service-vimeo": "{{Optional}}\nThe name of Vimeo, a video streaming service, see https://vimeo.com/.",
