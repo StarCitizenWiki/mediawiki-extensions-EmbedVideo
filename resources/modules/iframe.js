@@ -163,23 +163,25 @@ const makeIframe = function ( ev ) {
 		wrapper.appendChild( iframe );
 	};
 
-	const togglePrivacyClickListener = function ( event ) {
-		event.stopPropagation();
-
-		if ( storage.get( getStorageKey() ) === '1' ) {
-			createIframeHandler( event );
-			return;
-		}
-
-		loader.classList.toggle( 'hidden' );
-		privacyNotice.classList.toggle( 'hidden' );
-	};
-
 	iframeConfig = getIframeConfig();
 
 	if ( consentDiv.dataset.showPrivacyNotice === '1' ) {
-		const continueBtn = consentDiv.querySelector( '.embedvideo-privacyNotice__continue' );
-		const dismissBtn = consentDiv.querySelector( '.embedvideo-privacyNotice__dismiss' );
+		const loadBtn = loader.querySelector( '.embedvideo-loader__fakeButton' );
+		const continueBtn = privacyNotice.querySelector( '.embedvideo-privacyNotice__continue' );
+		const dismissBtn = privacyNotice.querySelector( '.embedvideo-privacyNotice__dismiss' );
+
+		const togglePrivacyClickListener = function ( event ) {
+			event.stopPropagation();
+
+			if ( storage.get( getStorageKey() ) === '1' ) {
+				createIframeHandler( event );
+				return;
+			}
+
+			loader.classList.toggle( 'hidden' );
+			const noticeHidden = privacyNotice.classList.toggle( 'hidden' );
+			( noticeHidden ? loadBtn : continueBtn ).focus();
+		};
 
 		consentDiv.addEventListener( 'click', togglePrivacyClickListener );
 		continueBtn.addEventListener( 'click', ( event ) => {
