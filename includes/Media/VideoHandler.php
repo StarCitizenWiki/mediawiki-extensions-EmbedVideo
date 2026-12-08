@@ -113,7 +113,7 @@ class VideoHandler extends AudioHandler {
 
 		if ( $maxHeight > 0 ) {
 			// Packed galleries pass a large width so that the height limits the thumbnail size.
-			$heightLimitedWidth = self::fitBoxWidth( $width, $height, $maxHeight );
+			$heightLimitedWidth = (int)self::fitBoxWidth( $width, $height, $maxHeight );
 			$params['width'] = max( 1, min( $params['width'], $width, $heightLimitedWidth ) );
 		} elseif ( $params['width'] >= $width ) {
 			$params['width'] = $config->get( 'EmbedVideoDefaultWidth' );
