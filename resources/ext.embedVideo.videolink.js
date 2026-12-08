@@ -1,4 +1,4 @@
-const { makeIframe, fetchThumb } = require( './modules/iframe.js' );
+const { makeIframe, fetchThumb, fireIframeChanged } = require( './modules/iframe.js' );
 
 ( function () {
 	mw.hook( 'wikipage.content' ).add( () => {
@@ -24,6 +24,7 @@ const { makeIframe, fetchThumb } = require( './modules/iframe.js' );
 						iframe.setAttribute( key, value );
 					}
 
+					fireIframeChanged( iframe, playerContainer );
 					return;
 				}
 

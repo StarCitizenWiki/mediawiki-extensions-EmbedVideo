@@ -112,6 +112,20 @@ const fetchThumb = async ( url, parent, container ) => {
 };
 
 /**
+ * Notify gadgets after an iframe is inserted or its source is set.
+ *
+ * @param {HTMLIFrameElement} iframe
+ * @param {HTMLElement} container
+ */
+const fireIframeChanged = ( iframe, container ) => {
+	mw.hook( 'embedVideo.iframeChanged' ).fire( {
+		iframe,
+		container,
+		service: container.dataset.service
+	} );
+};
+
+/**
  * @param {HTMLElement} ev
  */
 const makeIframe = function ( ev ) {
@@ -161,6 +175,7 @@ const makeIframe = function ( ev ) {
 
 		consentDiv.parentElement.removeChild( consentDiv );
 		wrapper.appendChild( iframe );
+		fireIframeChanged( iframe, ev );
 	};
 
 	iframeConfig = getIframeConfig();
@@ -199,4 +214,4 @@ const makeIframe = function ( ev ) {
 	}
 };
 
-module.exports = { makeIframe, fetchThumb };
+module.exports = { makeIframe, fetchThumb, fireIframeChanged };

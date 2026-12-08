@@ -204,6 +204,35 @@ When `defaultid` is omitted, a placeholder player is shown until a link is click
 
 Tip: `<evlplayer>` accepts either `id` or `player` as the player name; if both are provided, `player` takes precedence.
 
+## Gadget integration
+
+EmbedVideo fires `embedVideo.iframeChanged` after it inserts an iframe on consent.
+It also fires after `#evl` sets a new source on an existing iframe.
+The hook passes the iframe, its container, and the container's current `data-service` value.
+The hook does not mean that the player is ready.
+
+```js
+mw.hook( 'embedVideo.iframeChanged' ).add( ( { iframe, container, service } ) => {
+	// Attach your gadget's controls to this embed.
+} );
+```
+
+Use `wikipage.content` to find `.embedvideo[data-service] .embedvideo-wrapper > iframe` elements already in the page.
+This covers iframes that the server renders when consent is off.
+MediaWiki replays only the last hook event to a late listener.
+
+### YouTube player API
+
+Use `urlArgs` to enable the [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) on the embeds your gadget controls:
+
+```mediawiki
+{{#ev:youtube|id=VIDEO_ID|urlArgs=enablejsapi=1&origin=https%3A%2F%2Fwiki.example}}
+```
+
+Replace the example `origin` with the URL-encoded origin of the page.
+Set the same `urlArgs` on any `#evl` links that load videos your gadget controls.
+Load the API script from your gadget only when an opted-in iframe exists.
+
 ## Examples
 
 ## SharePoint
