@@ -84,7 +84,8 @@ final class EmbedServiceFactory {
 		TidalMix::class,
 		TidalTrack::class,
 		TidalVideo::class,
-		Twitch::class,
+		TikTok::class,
+ 		Twitch::class,
 		TwitchClip::class,
 		TwitchVod::class,
 		VideoLink::class,
@@ -252,6 +253,9 @@ final class EmbedServiceFactory {
 
 			case 'twitch':
 				return new Twitch( $id );
+
+			case 'tiktok':
+				return new TikTok( $id );
 
 			case 'twitchclip':
 				return new TwitchClip( $id );
