@@ -443,7 +443,7 @@ class EmbedVideo {
 			? $this->config->get( 'EmbedVideoEnabledServices' )
 			: [];
 		if ( !empty( $enabledServices ) ) {
-			$enabledServices = array_map( EmbedServiceFactory::getCanonicalName( ... ), $enabledServices );
+			$enabledServices = array_map( [ EmbedServiceFactory::class, 'getCanonicalName' ], $enabledServices );
 			if ( !in_array( EmbedServiceFactory::getCanonicalName( $service ), $enabledServices, true ) ) {
 				throw EmbedVideoException::newWithHtml(
 					$this->errorBoxHtml( 'service', sprintf( '%s (as it is disabled)', $service ) )

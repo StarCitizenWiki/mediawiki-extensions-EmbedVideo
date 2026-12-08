@@ -147,7 +147,7 @@ class EmbedVideoHooks implements
 		}
 
 		$enabledServices = array_map(
-			EmbedServiceFactory::getCanonicalName( ... ),
+			[ EmbedServiceFactory::class, 'getCanonicalName' ],
 			$this->config->get( 'EmbedVideoEnabledServices' ) ?: []
 		);
 
