@@ -20,12 +20,6 @@ class SharePointTest extends MediaWikiIntegrationTestCase {
 	private string $validUrlId = 'https://sub.sharepoint.com/sites/anything.mp4';
 
 	/**
-	 * An invalid url
-	 * @var string
-	 */
-	private string $invalidUrlId = 'https://sub.sharepoint.com/anything.mp4';
-
-	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SharePoint::getUrlRegex
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SharePoint::getIdRegex
@@ -34,18 +28,23 @@ class SharePointTest extends MediaWikiIntegrationTestCase {
 	public function testValidUrlId() {
 		$service = new SharePoint( $this->validUrlId );
 
-		$this->assertInstanceOf( SharePoint::class, $service );
-		$this->assertEquals( $this->validUrlId, $service->parseVideoID( $this->validUrlId ) );
+		$this->assertSame( $this->validUrlId, $service->getUrl() );
 	}
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SharePoint::getUrlRegex
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SharePoint::getIdRegex
-	 * @return void
+	 * @dataProvider provideInvalidUrls
 	 */
-	public function testInvalidUrlId() {
+	public function testInvalidUrlId( string $url ): void {
 		$this->expectException( EmbedVideoException::class );
-		new SharePoint( $this->invalidUrlId );
+		new SharePoint( $url );
+	}
+
+	public static function provideInvalidUrls(): iterable {
+		yield 'wrong path' => [ 'https://sub.sharepoint.com/anything.mp4' ];
+		yield 'wrong host' => [ 'https://media.example.test/sites/anything.mp4' ];
+		yield 'hostname separator is not a dot' => [ 'https://sub.sharepoint-com/sites/anything.mp4' ];
 	}
 }

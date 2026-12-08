@@ -24,7 +24,7 @@ final class SharePoint extends AbstractEmbedService {
 	 */
 	protected function getUrlRegex(): array {
 		return [
-			'#^(https://[\w-]+.sharepoint.com/sites/.+\.\w+)$#is',
+			'#^(https://[a-z0-9-]+\.sharepoint\.com/sites/.+\.\w+)$#iD',
 		];
 	}
 
