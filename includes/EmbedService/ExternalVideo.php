@@ -17,11 +17,22 @@ final class ExternalVideo extends AbstractEmbedService {
 	 * @inheritDoc
 	 */
 	public function parseVideoID( $id ): string {
-		try {
-			return parent::parseVideoID( $id );
-		} catch ( EmbedVideoException $e ) {
-			throw new EmbedVideoException( ( new Message( 'embedvideo-error-url-not-whitelisted' ) )->text() );
+		$url = trim( $id );
+		$origin = self::getUrlOrigin( $url );
+		$prefixes = MediaWikiServices::getInstance()->getMainConfig()->get( MainConfigNames::AllowExternalImagesFrom );
+
+		if ( $origin !== null ) {
+			foreach ( (array)$prefixes as $prefix ) {
+				// A prefix without a path must still match the whole origin.
+				if ( is_string( $prefix ) && $prefix !== '' && str_starts_with( $url, $prefix )
+					&& self::getUrlOrigin( $prefix ) === $origin
+				) {
+					return $url;
+				}
+			}
 		}
+
+		throw new EmbedVideoException( ( new Message( 'embedvideo-error-url-not-whitelisted' ) )->text() );
 	}
 
 	/**
@@ -32,27 +43,32 @@ final class ExternalVideo extends AbstractEmbedService {
 	}
 
 	/**
-	 * @inheritDoc
+	 * Get the scheme, host and port of an HTTP(S) or protocol-relative URL.
+	 *
+	 * @param string $url
+	 * @return array|null
 	 */
-	protected function getUrlRegex(): array {
-		$nomatch = [ '<nomatch>' ];
-		$allow = MediaWikiServices::getInstance()->getMainConfig()->get( MainConfigNames::AllowExternalImagesFrom );
-
-		// If no external urls are whitelisted we return a regex that won't match any urls
-		if ( empty( $allow ) ) {
-			return $nomatch;
+	private static function getUrlOrigin( string $url ): ?array {
+		if ( !preg_match( '#\A(?:https?:)?//#i', $url )
+			|| str_contains( $url, '\\' )
+			|| preg_match( '/[\x00-\x20\x7f]/', $url )
+		) {
+			return null;
 		}
 
-		if ( !is_array( $allow ) ) {
-			$allow = [ $allow ];
+		$parts = parse_url( $url );
+		if ( empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+			return null;
 		}
 
-		$isAllowed = false;
-		foreach ( $allow as $url ) {
-			$isAllowed = $isAllowed || str_contains( $this->unparsedId, $url );
-		}
+		$scheme = strtolower( $parts['scheme'] ?? '' );
+		$port = $parts['port'] ?? match ( $scheme ) {
+			'http' => 80,
+			'https' => 443,
+			default => null,
+		};
 
-		return $isAllowed ? [] : $nomatch;
+		return [ $scheme, $parts['host'], $port ];
 	}
 
 	/**

@@ -159,11 +159,9 @@ class EmbedHtmlFormatterTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testMakeThumbHtmlExternalVideo() {
-		$this->overrideConfigValues( [
-			'AllowExternalImagesFrom' => 'foo',
-		] );
+		$this->overrideConfigValue( 'AllowExternalImagesFrom', 'https://media.example.test/' );
 
-		$service = EmbedServiceFactory::newFromName( 'external', 'foo' );
+		$service = EmbedServiceFactory::newFromName( 'external', 'https://media.example.test/clip.mp4' );
 
 		$output = EmbedHtmlFormatter::makeThumbHtml( $service );
 
@@ -237,14 +235,12 @@ class EmbedHtmlFormatterTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testMakePrivacyPolicyLinkNoLink() {
-		$this->overrideConfigValues( [
-			'AllowExternalImagesFrom' => 'foo',
-		] );
+		$this->overrideConfigValue( 'AllowExternalImagesFrom', 'https://media.example.test/' );
 
-		$service = EmbedServiceFactory::newFromName( 'external', 'foo' );
+		$service = EmbedServiceFactory::newFromName( 'external', 'https://media.example.test/clip.mp4' );
 
 		$output = EmbedHtmlFormatter::makePrivacyPolicyLink( $service );
 
-		$this->assertEmpty( $output );
+		$this->assertSame( '', $output );
 	}
 }

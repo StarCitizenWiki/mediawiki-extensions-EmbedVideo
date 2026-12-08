@@ -13,33 +13,55 @@ use MediaWikiIntegrationTestCase;
  * @group EmbedVideo
  */
 class ExternalVideoTest extends MediaWikiIntegrationTestCase {
+	private const URL = 'https://media.example.test/videos/clip.mp4';
+
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\ExternalVideo::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\ExternalVideo::getUrlRegex
-	 * @return void
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\ExternalVideo::getUrlOrigin
+	 * @dataProvider provideAllowedUrls
 	 */
-	public function testWhitelistedUrl() {
-		$this->overrideConfigValues( [
-			'AllowExternalImagesFrom' => 'foo',
-		] );
+	public function testAllowedUrl( string|array $prefixes, string $url ): void {
+		$this->overrideConfigValue( 'AllowExternalImagesFrom', $prefixes );
 
-		$service = EmbedServiceFactory::newFromName( 'external', 'foo' );
+		$service = new ExternalVideo( $url );
 
-		$this->assertInstanceOf( ExternalVideo::class, $service );
+		$this->assertSame( trim( $url ), $service->getId() );
+	}
+
+	public static function provideAllowedUrls(): iterable {
+		yield 'origin prefix' => [ 'https://media.example.test', self::URL ];
+		yield 'path prefixes' => [
+			[ 'https://cdn.example.test/', 'https://media.example.test/videos/' ],
+			self::URL,
+		];
+		yield 'trimmed URL' => [ 'https://media.example.test/videos/', ' ' . self::URL . ' ' ];
+		yield 'protocol relative' => [ '//media.example.test/', '//media.example.test/clip.mp4' ];
+		yield 'explicit port' => [ 'https://media.example.test:8443', 'https://media.example.test:8443/clip.mp4' ];
 	}
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\ExternalVideo::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\ExternalVideo::getUrlRegex
-	 * @return void
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\ExternalVideo::getUrlOrigin
+	 * @dataProvider provideDisallowedUrls
 	 */
-	public function testNonWhitelistedUrl() {
-		$this->overrideConfigValues( [
-			'AllowExternalImagesFrom' => 'bar',
-		] );
+	public function testDisallowedUrl( string|array $prefixes, string $url ): void {
+		$this->overrideConfigValue( 'AllowExternalImagesFrom', $prefixes );
 
 		$this->expectException( EmbedVideoException::class );
-		EmbedServiceFactory::newFromName( 'external', 'foo' );
+		new ExternalVideo( $url );
+	}
+
+	public static function provideDisallowedUrls(): iterable {
+		yield 'no prefix' => [ '', self::URL ];
+		yield 'empty entry' => [ [ '' ], self::URL ];
+		yield 'different host' => [ 'https://cdn.example.test', self::URL ];
+		yield 'different host with matching prefix' => [
+			'https://media.example.test',
+			'https://media.example.test.invalid/videos/clip.mp4',
+		];
+		yield 'different path' => [ 'https://media.example.test/images/', self::URL ];
+		yield 'different port' => [ 'https://media.example.test', 'https://media.example.test:8443/clip.mp4' ];
+		yield 'relative path' => [ '/videos/', '/videos/clip.mp4' ];
 	}
 
 	/**
@@ -47,13 +69,11 @@ class ExternalVideoTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testGetBaseUrl() {
-		$this->overrideConfigValues( [
-			'AllowExternalImagesFrom' => 'foo',
-		] );
+		$this->overrideConfigValue( 'AllowExternalImagesFrom', 'https://media.example.test/' );
 
-		$service = EmbedServiceFactory::newFromName( 'external', 'foo' );
+		$service = EmbedServiceFactory::newFromName( 'external', self::URL );
 
-		$this->assertEmpty( $service->getBaseUrl() );
+		$this->assertSame( '', $service->getBaseUrl() );
 	}
 
 	/**
@@ -61,12 +81,10 @@ class ExternalVideoTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testGetCspUrls() {
-		$this->overrideConfigValues( [
-			'AllowExternalImagesFrom' => 'foo',
-		] );
+		$this->overrideConfigValue( 'AllowExternalImagesFrom', 'https://media.example.test/' );
 
-		$service = EmbedServiceFactory::newFromName( 'external', 'foo' );
+		$service = EmbedServiceFactory::newFromName( 'external', self::URL );
 
-		$this->assertEquals( [ 'foo' ], $service->getCSPUrls() );
+		$this->assertSame( [ self::URL ], $service->getCSPUrls() );
 	}
 }
