@@ -31,6 +31,9 @@ final class SoundCloud extends AbstractEmbedService {
 		return self::PLAYER_URL . '?url=%1$s&' . $options;
 	}
 
+	/**
+	 * @return string[]
+	 */
 	private function getDefaultOptions(): array {
 		return [
 			'auto_play' => 'false',
