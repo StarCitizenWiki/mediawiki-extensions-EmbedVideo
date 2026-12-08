@@ -100,42 +100,26 @@ class VideoHandler extends AudioHandler {
 		$width = $image->getWidth();
 		$height = $image->getHeight();
 
-		if ( $width === 0 && $height === 0 ) {
-			// Force a reset.
+		if ( $width <= 0 || $height <= 0 ) {
 			$width = $config->get( 'EmbedVideoDefaultWidth' );
 			$height = (int)( $width / ( 16 / 9 ) );
 		}
 
-		if ( isset( $params['width'] ) &&
-			isset( $params['height'] ) &&
-			$params['width'] > 0 &&
-			(int)$params['height'] === (int)$params['width'] ) {
-			// special allowance for square video embeds needed by some wikis,
-			// otherwise forced 16:9 ratios are followed.
+		$maxHeight = (int)( $params['height'] ?? 0 );
+		if ( $maxHeight > 0 && $params['width'] === $maxHeight ) {
+			// Preserve explicit square embeds.
 			return true;
 		}
 
-		if ( isset( $params['width'] ) && $params['width'] > 0 && $params['width'] < $width ) {
-			$params['width'] = (int)$params['width'];
-
-			if ( !isset( $params['height'] ) ) {
-				// Page embeds do not specify thumbnail height so correct it here based on aspect ratio.
-				$params['height'] = round( ( $height / $width ) * $params['width'] );
-			}
-		} else {
+		if ( $maxHeight > 0 ) {
+			// Packed galleries pass a large width so that the height limits the thumbnail size.
+			$heightLimitedWidth = self::fitBoxWidth( $width, $height, $maxHeight );
+			$params['width'] = max( 1, min( $params['width'], $width, $heightLimitedWidth ) );
+		} elseif ( $params['width'] >= $width ) {
 			$params['width'] = $config->get( 'EmbedVideoDefaultWidth' );
 		}
 
-		if ( isset( $params['height'] ) && $params['height'] > 0 && $params['height'] < $height ) {
-			$params['height'] = (int)$params['height'];
-		} else {
-			$params['height'] = $height;
-		}
-
-		if ( $width > 0 && $params['width'] > 0 &&
-			( $height / $width ) !== ( $params['height'] / $params['width'] ) ) {
-			$params['height'] = round( ( $height / $width ) * $params['width'] );
-		}
+		$params['height'] = File::scaleHeight( $width, $height, $params['width'] );
 
 		return true;
 	}

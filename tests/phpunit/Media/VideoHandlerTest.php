@@ -134,22 +134,35 @@ class VideoHandlerTest extends \MediaWikiIntegrationTestCase {
 	}
 
 	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\Media\VideoHandler::doTransform
 	 * @covers \MediaWiki\Extension\EmbedVideo\Media\VideoHandler::normaliseParams
-	 * @return void
+	 * @dataProvider provideBoundedTransforms
 	 */
-	public function testNormaliseParamsDifferentAspectRatio() {
+	public function testDoTransformFitsInsideBounds(
+		int $sourceWidth, int $sourceHeight, array $params, int $width, int $height
+	): void {
+		$this->overrideConfigValues( [ 'EmbedVideoDefaultWidth' => 640 ] );
 		$handler = new VideoHandler();
-		$params = [
-			'width' => 500,
-			'height' => 250,
+		$file = $this->getVideoFileMock( [], $sourceWidth, $sourceHeight );
+
+		$output = $handler->doTransform( $file, '', '', $params );
+
+		$this->assertSame( $width, $output->getWidth() );
+		$this->assertSame( $height, $output->getHeight() );
+	}
+
+	public static function provideBoundedTransforms(): array {
+		// A packed gallery with heights="100px" requests a 1650 × 150 thumbnail.
+		$gallery = [ 'width' => 1650, 'height' => 150 ];
+
+		return [
+			'packed gallery, large video' => [ 1920, 1080, $gallery, 267, 150 ],
+			'packed gallery, smaller video' => [ 1280, 720, $gallery, 267, 150 ],
+			'packed gallery, portrait video' => [ 720, 900, $gallery, 120, 150 ],
+			'packed gallery, missing metadata' => [ 0, 0, $gallery, 267, 150 ],
+			'width is the smaller bound' => [ 1920, 1080, [ 'width' => 320, 'height' => 200 ], 320, 180 ],
+			'video already fits' => [ 160, 90, [ 'width' => 320, 'height' => 200 ], 160, 90 ],
 		];
-
-		$file = $this->getVideoFileMock();
-
-		$handler->normaliseParams( $file, $params );
-
-		$this->assertEquals( 500, $params['width'] );
-		$this->assertEquals( 281, (int)$params['height'] );
 	}
 
 	/**
