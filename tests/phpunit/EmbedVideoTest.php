@@ -648,6 +648,33 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 		);
 	}
 
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo
+	 * @dataProvider provideYouTubeUrlSyntax
+	 */
+	public function testParseYouTubeUrlWithQueryArguments( string $syntax, bool $relative = false ): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', true );
+		$url = 'https://www.youtube.com/watch?v=pSsYTj9kCHE&start=12';
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$html = $this->getParser()->parse(
+			sprintf( $syntax, $relative ? substr( $url, 6 ) : $url ),
+			Title::makeTitle( NS_MAIN, 'EmbedVideo parser test' ),
+			$options
+		)->getContentHolderText();
+
+		$this->assertStringContainsString( 'data-service="youtube"', $html );
+		$this->assertStringContainsString( '/embed/pSsYTj9kCHE', $html );
+	}
+
+	public static function provideYouTubeUrlSyntax(): iterable {
+		yield 'positional ID' => [ '{{#ev:youtube|%s}}' ];
+		yield 'named ID after dimensions' => [ '{{#ev:youtube|dimensions=640|id=%s}}' ];
+		yield 'protocol-relative ID' => [ '{{#ev:youtube|%s}}', true ];
+		yield 'positional player link' => [ '{{#evl:%s|Watch this video|service=youtube}}' ];
+		yield 'named player link' => [ '{{#evl:id=%s|text=Watch this video|service=youtube}}' ];
+	}
+
 	private function mockLocalPosterLookup( LocalFile|false $file ): void {
 		$localRepo = $this->createMock( LocalRepo::class );
 		$localRepo->method( 'findFile' )->willReturn( $file );
