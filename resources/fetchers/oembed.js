@@ -74,7 +74,7 @@ const ccc = function ( url ) {
 };
 
 const wistia = function ( url ) {
-	return oembed( 'http://fast.wistia.net/oembed?url=http://fast.wistia.net/embed/iframe/' + url );
+	return oembed( 'https://fast.wistia.net/oembed?url=https://fast.wistia.net/embed/iframe/' + url );
 };
 
 const reddit = function ( url ) {

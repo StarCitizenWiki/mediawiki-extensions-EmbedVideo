@@ -1,4 +1,7 @@
 ## Patch Notes
+### Unreleased
+* Fixed missing Wistia thumbnails on HTTPS wikis by requesting oEmbed metadata over HTTPS.
+
 ### v4.2.0
 * Added support for the PeerTube service.
 * Removed the KakaoTV service. KakaoTV shut down in 2021 and its content is no longer retrievable. Existing `{{#ev:kakaotv|...}}` calls and `<kakaotv>` tags will now render an "unrecognized service" error and should be removed from your wiki.
