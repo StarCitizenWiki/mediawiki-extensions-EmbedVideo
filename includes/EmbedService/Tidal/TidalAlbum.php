@@ -8,7 +8,7 @@ use MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService;
 
 class TidalAlbum extends AbstractEmbedService {
 	protected $additionalIframeAttributes = [
-		'allow' => 'encrypted-media',
+		'allow' => 'encrypted-media; autoplay',
 		'allowfullscreen' => 'allowfullscreen',
 		'frameborder' => 0,
 	];

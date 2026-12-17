@@ -8,7 +8,7 @@ use MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService;
 
 class AppleMusicAlbum extends AbstractEmbedService {
 	protected $additionalIframeAttributes = [
-		'allow' => 'encrypted-media',
+		'allow' => 'encrypted-media; autoplay',
 		'style' => 'border-radius:10px;',
 	];
 

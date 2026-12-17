@@ -6,7 +6,7 @@ namespace MediaWiki\Extension\EmbedVideo\EmbedService;
 
 class AmazonMusic extends AbstractEmbedService {
 	protected $additionalIframeAttributes = [
-		'allow' => 'encrypted-media',
+		'allow' => 'encrypted-media; autoplay',
 		'style' => 'border-radius:20px;',
 	];
 

@@ -42,6 +42,16 @@ class SoundCloudTest extends MediaWikiIntegrationTestCase {
 	private string $invalidUrlId = 'https://soundcloud.com/some-link';
 
 	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\SoundCloud::getAutoplayParameter
+	 */
+	public function testConsentAutoplayUsesProviderParameter(): void {
+		$service = new SoundCloud( 'https://soundcloud.com/forss/flickermood' );
+		$service->setDefaultUrlArgs( $service->getAutoplayParameter() );
+		parse_str( parse_url( $service->getUrl(), PHP_URL_QUERY ), $args );
+		$this->assertSame( 'true', $args['auto_play'] );
+	}
+
+	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
 	 * @return void
 	 */

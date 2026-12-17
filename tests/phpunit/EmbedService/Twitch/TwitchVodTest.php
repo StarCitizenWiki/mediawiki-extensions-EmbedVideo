@@ -93,7 +93,27 @@ class TwitchVodTest extends MediaWikiIntegrationTestCase {
 	public function testUrl() {
 		$service = new TwitchVod( $this->validUrlId );
 
-		$this->assertStringContainsString( 'https://player.twitch.tv/?autoplay=false&video=', $service->getUrl() );
+		$url = $service->getUrl();
+		$this->assertStringContainsString( '?video=', $url );
+		parse_str( parse_url( $url, PHP_URL_QUERY ), $args );
+		$this->assertSame( 'false', $args['autoplay'] );
+
+		$service->setDefaultUrlArgs( $service->getAutoplayParameter() );
+		$url = $service->getUrl();
+		$this->assertSame( 1, substr_count( $url, 'autoplay=' ) );
+		parse_str( parse_url( $url, PHP_URL_QUERY ), $args );
+		$this->assertSame( 'true', $args['autoplay'] );
 		$this->assertStringContainsString( 'parent=', $service->getUrl() );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::setDefaultUrlArgs
+	 */
+	public function testExplicitAutoplayOptionTakesPrecedence(): void {
+		$service = new TwitchVod( $this->validId );
+		$service->setUrlArgs( 'autoplay=false' );
+		$service->setDefaultUrlArgs( $service->getAutoplayParameter() );
+		parse_str( parse_url( $service->getUrl(), PHP_URL_QUERY ), $args );
+		$this->assertSame( 'false', $args['autoplay'] );
 	}
 }
