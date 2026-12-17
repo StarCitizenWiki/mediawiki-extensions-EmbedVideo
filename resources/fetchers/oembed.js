@@ -1,4 +1,4 @@
-const oembed = function ( url ) {
+const fetchMetadata = function ( url, readMetadata ) {
 	// False positive
 	// eslint-disable-next-line n/no-unsupported-features/node-builtins
 	return fetch( url, {
@@ -6,11 +6,7 @@ const oembed = function ( url ) {
 		cache: 'force-cache'
 	} )
 		.then( ( result ) => result.json() )
-		.then( ( json ) => ( {
-			title: json.title !== undefined ? json.title : null,
-			thumbnail: json.thumbnail_url !== undefined ? json.thumbnail_url : null,
-			duration: json.duration !== undefined ? json.duration : null
-		} ) )
+		.then( readMetadata )
 		.catch( () => ( {
 			title: null,
 			thumbnail: null,
@@ -18,12 +14,48 @@ const oembed = function ( url ) {
 		} ) );
 };
 
+const oembed = function ( url ) {
+	return fetchMetadata( url, ( json ) => ( {
+		title: json.title !== undefined ? json.title : null,
+		thumbnail: json.thumbnail_url !== undefined ? json.thumbnail_url : null,
+		duration: json.duration !== undefined ? json.duration : null
+	} ) );
+};
+
+const archiveorg = function ( url ) {
+	const embedUrl = new URL( url, 'https://archive.org' );
+	const id = encodeURIComponent( embedUrl.pathname.split( '/' )[ 2 ] );
+
+	// The image endpoint returns a generic image for missing items, so check that the item exists first.
+	return fetchMetadata( 'https://archive.org/metadata/' + id + '/metadata/title', ( json ) => ( {
+		title: typeof json.result === 'string' ? json.result : null,
+		thumbnail: typeof json.result === 'string' ? 'https://archive.org/services/img/' + id : null,
+		duration: null
+	} ) );
+};
+
+const deezer = function ( url ) {
+	const embedUrl = new URL( url );
+	const [ , , , type, id ] = embedUrl.pathname.split( '/' );
+	const resource = type === 'show' ? 'podcast' : type;
+
+	return Promise.resolve( {
+		title: null,
+		thumbnail: 'https://api.deezer.com/' + resource + '/' + encodeURIComponent( id ) + '/image?size=medium',
+		duration: null
+	} );
+};
+
 const youtube = function ( url ) {
 	return oembed( 'https://www.youtube-nocookie.com/oembed?url=https://www.youtube.com/watch?v=' + url );
 };
 
 const youtubeplaylist = function ( url ) {
-	return oembed( 'https://www.youtube-nocookie.com/oembed?url=' + url );
+	const embedUrl = new URL( url, 'https://www.youtube-nocookie.com' );
+	const watchUrl = new URL( '/playlist', 'https://www.youtube.com' );
+	watchUrl.searchParams.set( 'list', embedUrl.searchParams.get( 'list' ) );
+
+	return oembed( 'https://www.youtube-nocookie.com/oembed?url=' + encodeURIComponent( watchUrl.href ) );
 };
 
 const vimeo = function ( url ) {
@@ -70,7 +102,21 @@ const loom = function ( url ) {
 };
 
 const ccc = function ( url ) {
-	return oembed( 'https://media.ccc.de/public/oembed?url=https://media.ccc.de/v/' + url );
+	const embedUrl = new URL( url, 'https://media.ccc.de' );
+	const watchUrl = 'https://media.ccc.de/v/' + embedUrl.pathname.split( '/' )[ 2 ];
+
+	return oembed( 'https://media.ccc.de/public/oembed?url=' + encodeURIComponent( watchUrl ) );
+};
+
+const dailymotion = function ( id ) {
+	return oembed( 'https://api.dailymotion.com/video/' + encodeURIComponent( id ) +
+		'?fields=title,thumbnail_url,duration' );
+};
+
+const peertube = function ( id ) {
+	const watchUrl = 'https://peertube.tv/w/' + encodeURIComponent( id );
+
+	return oembed( 'https://peertube.tv/services/oembed?url=' + encodeURIComponent( watchUrl ) );
 };
 
 const wistia = function ( url ) {
@@ -93,6 +139,8 @@ const reddit = function ( url ) {
 
 module.exports = {
 	oembed,
+	archiveorg,
+	deezer,
 	navertv,
 	loom,
 	youtube,
@@ -106,6 +154,8 @@ module.exports = {
 	spotifyplaylist,
 	soundcloud,
 	ccc,
+	dailymotion,
+	peertube,
 	wistia,
 	reddit
 };
