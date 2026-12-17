@@ -1,6 +1,7 @@
 ## Patch Notes
 ### Unreleased
 * Fixed missing Wistia thumbnails on HTTPS wikis by requesting oEmbed metadata over HTTPS.
+* Fixed named video URLs in EmbedVideo calls and positional video links with query parameters.
 
 ### v4.2.0
 * Added support for the PeerTube service.

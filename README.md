@@ -158,6 +158,9 @@ Alternatively each parameter can be used in any order as a named parameter. The 
 **Do note** mixing named and unnamed parameters will require you to add all unnamed parameters (and blanks) in the previously mentioned order.
 E.g. using named id and unnamed description `{{#ev:service||||This is the Description|id=abc}}`/ `{{#ev:service|id=abc|||This is the Description}}`
 
+A full video URL can be passed as a positional argument or as the named `id` argument in `#ev` and `#evl`.
+For example, `{{#ev:youtube|id=https://www.youtube.com/watch?v=pSsYTj9kCHE}}` accepts the YouTube watch URL.
+
 ### \#evu - Embed Video Url
 The `{{#evu}}` parser function tries to extract the service from the host name of an url.
 

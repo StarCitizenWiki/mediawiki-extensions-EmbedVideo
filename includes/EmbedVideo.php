@@ -160,11 +160,10 @@ class EmbedVideo {
 		foreach ( $args as $key => $arg ) {
 			$value = trim( $frame->expand( $arg ) );
 
-			if ( str_contains( $value, '=' ) ) {
-				$parts = array_map( 'trim', explode( '=', $value, 2 ) );
-
-				$expandedArgs[$parts[0]] = $parts[1] ?? null;
-			} else {
+			if ( str_contains( $value, '=' ) && !preg_match( '~^(?:https?:)?//~i', $value ) ) {
+				[ $name, $argument ] = array_map( 'trim', explode( '=', $value, 2 ) );
+				$expandedArgs[$name] = $argument;
+			} elseif ( isset( $keys[$key] ) ) {
 				$expandedArgs[$keys[$key]] = $value;
 			}
 		}
@@ -363,28 +362,23 @@ class EmbedVideo {
 		 * If no 'name' is detected, the value is set in order of $results (see above)
 		 */
 		foreach ( $args as $arg ) {
-			$pair = [ $arg ];
-			// Only split arg if it is not an url and not urlArgs
-			// phpcs:ignore Generic.Files.LineLength.TooLong
-			if ( ( $keys[$counter] !== 'urlArgs' || str_contains( $arg, 'urlArgs' ) ) && preg_match( '/https?:/', $arg ) !== 1 ) {
-				$pair = explode( '=', $arg, 2 );
-			}
-			$pair = array_map( 'strip_tags', array_map( 'trim', $pair ) );
-
-			// We are handling a named argument
-			if ( count( $pair ) === 2 ) {
-				[ $name, $value ] = $pair;
-				if ( array_key_exists( $name, $supportedArgs ) ) {
-					$supportedArgs[$name] = $value;
-				}
-			// An unnamed argument we have to match by position
-			} elseif ( count( $pair ) === 1 && !empty( $pair[0] ) ) {
-				$pair = $pair[0];
-
-				$supportedArgs[$keys[$counter]] = $pair;
-			}
-
+			$position = $keys[$counter] ?? null;
 			++$counter;
+			if ( $arg === '' ) {
+				continue;
+			}
+
+			[ $name, $value ] = array_pad( explode( '=', $arg, 2 ), 2, null );
+			$name = trim( $name );
+
+			// The legacy URL-arguments position accepts a query string without the urlArgs= prefix.
+			if ( $position === 'urlArgs' && $name !== 'urlArgs' ) {
+				$supportedArgs['urlArgs'] = strip_tags( $arg );
+			} elseif ( $value !== null && array_key_exists( $name, $supportedArgs ) ) {
+				$supportedArgs[$name] = strip_tags( trim( $value ) );
+			} elseif ( $position !== null && ( $value === null || preg_match( '~https?:|^//~i', $arg ) ) ) {
+				$supportedArgs[$position] = strip_tags( $arg );
+			}
 		}
 
 		$supportedArgs['service'] = empty( $serviceName ) ? false : $serviceName;
