@@ -1,4 +1,4 @@
-const oembed = function ( url ) {
+const fetchMetadata = function ( url, readMetadata ) {
 	// False positive
 	// eslint-disable-next-line n/no-unsupported-features/node-builtins
 	return fetch( url, {
@@ -6,16 +6,44 @@ const oembed = function ( url ) {
 		cache: 'force-cache'
 	} )
 		.then( ( result ) => result.json() )
-		.then( ( json ) => ( {
-			title: json.title !== undefined ? json.title : null,
-			thumbnail: json.thumbnail_url !== undefined ? json.thumbnail_url : null,
-			duration: json.duration !== undefined ? json.duration : null
-		} ) )
+		.then( readMetadata )
 		.catch( () => ( {
 			title: null,
 			thumbnail: null,
 			duration: null
 		} ) );
+};
+
+const oembed = function ( url ) {
+	return fetchMetadata( url, ( json ) => ( {
+		title: json.title !== undefined ? json.title : null,
+		thumbnail: json.thumbnail_url !== undefined ? json.thumbnail_url : null,
+		duration: json.duration !== undefined ? json.duration : null
+	} ) );
+};
+
+const archiveorg = function ( url ) {
+	const embedUrl = new URL( url, 'https://archive.org' );
+	const id = encodeURIComponent( embedUrl.pathname.split( '/' )[ 2 ] );
+
+	// The image endpoint returns a generic image for missing items, so check that the item exists first.
+	return fetchMetadata( 'https://archive.org/metadata/' + id + '/metadata/title', ( json ) => ( {
+		title: typeof json.result === 'string' ? json.result : null,
+		thumbnail: typeof json.result === 'string' ? 'https://archive.org/services/img/' + id : null,
+		duration: null
+	} ) );
+};
+
+const deezer = function ( url ) {
+	const embedUrl = new URL( url );
+	const [ , , , type, id ] = embedUrl.pathname.split( '/' );
+	const resource = type === 'show' ? 'podcast' : type;
+
+	return Promise.resolve( {
+		title: null,
+		thumbnail: 'https://api.deezer.com/' + resource + '/' + encodeURIComponent( id ) + '/image?size=medium',
+		duration: null
+	} );
 };
 
 const youtube = function ( url ) {
@@ -111,6 +139,8 @@ const reddit = function ( url ) {
 
 module.exports = {
 	oembed,
+	archiveorg,
+	deezer,
 	navertv,
 	loom,
 	youtube,

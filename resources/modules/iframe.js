@@ -69,13 +69,14 @@ const fetchThumb = async ( url, parent, container ) => {
 				image = document.createElement( 'img' );
 
 			picture.classList.add( 'embedvideo-thumbnail' );
+			image.addEventListener( 'error', () => picture.remove(), { once: true } );
 			image.src = json.thumbnail;
 			image.setAttribute( 'loading', 'lazy' );
 			image.classList.add( 'embedvideo-thumbnail__image' );
 			picture.append( image );
 			parent.prepend( picture );
 
-			if ( typeof json.title !== 'undefined' && json.title.length > 0 && parent.querySelector( '.embedvideo-loader__title--manual' ) === null ) {
+			if ( typeof json.title === 'string' && json.title.length > 0 && parent.querySelector( '.embedvideo-loader__title--manual' ) === null ) {
 				const
 					overlay = parent.querySelector( '.embedvideo-loader' ),
 					title = document.createElement( 'div' );

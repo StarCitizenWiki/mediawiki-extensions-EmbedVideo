@@ -6,6 +6,8 @@ const fetchFactory = function ( service ) {
 
 	switch ( service ) {
 		case 'archiveorg':
+			urlManipulation = false;
+			fetcher = oEmbedFetchers.archiveorg;
 			break;
 		// Bilibili is missing CORS headers
 		case 'bilibili':
@@ -17,6 +19,14 @@ const fetchFactory = function ( service ) {
 			break;
 		case 'dailymotion':
 			fetcher = oEmbedFetchers.dailymotion;
+			break;
+		case 'deezeralbum':
+		case 'deezerartist':
+		case 'deezerepisode':
+		case 'deezerplaylist':
+		case 'deezershow':
+			urlManipulation = false;
+			fetcher = oEmbedFetchers.deezer;
 			break;
 		case 'loom':
 			fetcher = oEmbedFetchers.loom;

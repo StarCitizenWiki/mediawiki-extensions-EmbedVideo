@@ -21,6 +21,8 @@ This privacy enhanced fork adds a toggleable setting that only loads external co
 When a provider offers supported thumbnail metadata, the browser can fetch it before the player loads.
 Set `$wgEmbedVideoFetchExternalThumbnails` to `false` to disable automatic thumbnail requests for normal embeds.
 If a provider does not return a thumbnail, you can use a local image with `poster=File:Example.jpg`.
+Internet Archive embeds use the item cover, including when an embed targets a file inside that item.
+Deezer thumbnails are available for albums, artists, playlists, shows, and episodes.
 
 
 Issues, bug reports, and feature requests may be created at the issue tracker:
