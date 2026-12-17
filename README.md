@@ -320,6 +320,7 @@ As of version 3.x, EmbedVideo supports embedding video content from the followin
 | [Archive.org Videos](https://archive.org/details/movies) | `archiveorg`                        | electricsheep-flock-244-80000-6         | https://archive.org/details/electricsheep-flock-244-80000-6<br/>https://archive.org/embed/electricsheep-flock-244-80000-6 |
 | [Bandcamp](https://bandcamp.com/)                        | `bandcamp`                          | 1003592798                              | https://emptyhousesmusic.bandcamp.com/album/empty-houses (Click on share/embed, and copy the id after `album=`) |
 | [Bilibili](https://www.bilibili.com/)                    | `bilibili`                          | BV1Hz4y1k7ae                            | https://player.bilibili.com/player.html?bvid=1Hz4y1k7ae&amp;page=1                         |
+| [CHZZK](https://chzzk.naver.com/) | `chzzk` - Clips | NEHFo5st3l | https://chzzk.naver.com/clips/NEHFo5st3l |
 | [DailyMotion](https://dailymotion.com/)                  | `dailymotion`                       | x1adiiw                                 | http://www.dailymotion.com/video/x1adiiw                    |
 | [Deezer](http://www.deezer.com/)                         | `deezeralbum` - Album               | 15684526                                | https://www.deezer.com/en/album/15684526                    |
 | [Deezer](http://www.deezer.com/)                         | `deezerartist` - Artist             | 12051760                                | https://www.deezer.com/en/artist/12051760                   |
@@ -357,6 +358,9 @@ As of version 3.x, EmbedVideo supports embedding video content from the followin
 | [YouTube](http://www.youtube.com/)                       | `youtube` - Single Videos           | pSsYTj9kCHE                             | https://www.youtube.com/watch?v=pSsYTj9kCHE                 |
 | [YouTube](http://www.youtube.com/)                       | `youtubeplaylist` - Playlists       | PLY0KbDiiFYeNgQkjujixr7qD-FS8qecoP      | https://www.youtube.com/embed/?listType=playlist&list=PLY0KbDiiFYeNgQkjujixr7qD-FS8qecoP   |
 | [YouTube](http://www.youtube.com/)                       | `youtubevideolist` - Video List     | pSsYTj9kCHE - urlargs=playlist=pSsYTj9kCHE,pSsYTj9kCHE | https://www.youtube.com/embed/pSsYTj9kCHE?playlist=pSsYTj9kCHE,pSsYTj9kCHE  |
+
+Use `<chzzk>…</chzzk>` or `{{#ev:chzzk|…}}` with a CHZZK clip ID, share URL, or iframe URL.
+CHZZK allows third-party embeds for clips. Its live and full video pages restrict embedding to Naver sites.
 
 ### New Services
 

@@ -1,6 +1,7 @@
 ## Patch Notes
 ### Unreleased
 * Fixed missing Wistia thumbnails on HTTPS wikis by requesting oEmbed metadata over HTTPS.
+* Added support for CHZZK clips through the official iframe player.
 
 ### v4.2.0
 * Added support for the PeerTube service.
