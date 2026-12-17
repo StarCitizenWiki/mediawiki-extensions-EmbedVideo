@@ -48,6 +48,13 @@ final class SoundCloud extends AbstractEmbedService {
 	/**
 	 * @inheritDoc
 	 */
+	public function getAutoplayParameter(): array {
+		return [ 'auto_play' => 'true' ];
+	}
+
+	/**
+	 * @inheritDoc
+	 */
 	public function getDefaultWidth(): int {
 		return 186;
 	}

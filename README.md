@@ -162,6 +162,11 @@ Alternatively each parameter can be used in any order as a named parameter. The 
 **Do note** mixing named and unnamed parameters will require you to add all unnamed parameters (and blanks) in the previously mentioned order.
 E.g. using named id and unnamed description `{{#ev:service||||This is the Description|id=abc}}`/ `{{#ev:service|id=abc|||This is the Description}}`
 
+When consent is required, EmbedVideo requests autoplay after the viewer loads the player.
+Set a provider's autoplay parameter in `urlArgs` to override that default. For example,
+`{{#ev:youtube|id=pSsYTj9kCHE|urlArgs=autoplay=0}}` disables autoplay.
+SOOP uses `autoPlay` and SoundCloud uses `auto_play`. Playback depends on the provider and the viewer's browser.
+
 ### \#evu - Embed Video Url
 The `{{#evu}}` parser function tries to extract the service from the host name of an url.
 

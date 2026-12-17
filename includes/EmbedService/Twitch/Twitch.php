@@ -8,6 +8,8 @@ use MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService;
 
 class Twitch extends AbstractEmbedService {
 
+	protected const DEFAULT_URL_ARGS = [];
+
 	/**
 	 * @inheritDoc
 	 */
@@ -58,20 +60,8 @@ class Twitch extends AbstractEmbedService {
 	 * @inheritDoc
 	 */
 	public function getUrl(): string {
-		$serverName = self::$config->get( 'ServerName' );
-		$urlArgs = $this->urlArgs;
-
-		if ( empty( $urlArgs ) ) {
-			// Set the url args to the parent domain
-			$urlArgs = "parent=$serverName";
-		} else {
-			// Break down the url args and inject the parent
-			$parsedArgs = [];
-			parse_str( $this->getUrlArgs(), $parsedArgs );
-			$parsedArgs['parent'] = $serverName;
-
-			$urlArgs = http_build_query( $parsedArgs );
-		}
+		$urlArgs = $this->urlArgs + static::DEFAULT_URL_ARGS;
+		$urlArgs['parent'] = self::$config->get( 'ServerName' );
 
 		return wfAppendQuery( sprintf( $this->getBaseUrl(), $this->getId() ), $urlArgs );
 	}
