@@ -102,7 +102,7 @@ class TwitchVodTest extends MediaWikiIntegrationTestCase {
 		$url = $service->getUrl();
 		$this->assertSame( 1, substr_count( $url, 'autoplay=' ) );
 		parse_str( parse_url( $url, PHP_URL_QUERY ), $args );
-		$this->assertSame( '1', $args['autoplay'] );
+		$this->assertSame( 'true', $args['autoplay'] );
 		$this->assertStringContainsString( 'parent=', $service->getUrl() );
 	}
 

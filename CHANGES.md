@@ -2,6 +2,7 @@
 ### Unreleased
 * Fixed missing Wistia thumbnails on HTTPS wikis by requesting oEmbed metadata over HTTPS.
 * Fixed autoplay arguments for Twitch VODs and clips, SOOP, and SoundCloud. Explicit player arguments now take precedence over autoplay defaults.
+* Restored the browser autoplay permission for TIDAL, Qobuz, Deezer, Apple Music, and Amazon Music players. Use the documented boolean parameter for Twitch autoplay.
 
 ### v4.2.0
 * Added support for the PeerTube service.

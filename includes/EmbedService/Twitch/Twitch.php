@@ -41,6 +41,13 @@ class Twitch extends AbstractEmbedService {
 	/**
 	 * @inheritDoc
 	 */
+	public function getAutoplayParameter(): array {
+		return [ 'autoplay' => 'true' ];
+	}
+
+	/**
+	 * @inheritDoc
+	 */
 	protected function getUrlRegex(): array {
 		return [
 			'#twitch\.tv/([\d\w-]+)(?:/\S+?)?#is'
