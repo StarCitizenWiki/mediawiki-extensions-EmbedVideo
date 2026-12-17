@@ -50,6 +50,7 @@ final class EmbedServiceFactory {
 		'external' => 'externalvideo',
 		'media.ccc' => 'ccc',
 		'media.ccc.de' => 'ccc',
+		'm.naver' => 'naverclip',
 		'nicovideo' => 'niconico',
 		'player.bilibili' => 'bilibili',
 		'qobuz' => 'qobuztrack',
@@ -90,6 +91,7 @@ final class EmbedServiceFactory {
 		DeezerTrack::class,
 		ExternalVideo::class,
 		Loom::class,
+		NaverClip::class,
 		NaverTV::class,
 		Niconico::class,
 		Peertube::class,
@@ -205,6 +207,9 @@ final class EmbedServiceFactory {
 
 			case 'loom':
 				return new Loom( $id );
+
+			case 'naverclip':
+				return new NaverClip( $id );
 
 			case 'navertv':
 				return new NaverTV( $id );

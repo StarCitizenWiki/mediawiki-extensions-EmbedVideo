@@ -1,6 +1,7 @@
 ## Patch Notes
 ### Unreleased
 * Fixed missing Wistia thumbnails on HTTPS wikis by requesting oEmbed metadata over HTTPS.
+* Added Naver Clip as the recommended service for new Naver embeds. Kept NaverTV for older pages and allowed its player to redirect to Naver Clip.
 
 ### v4.2.0
 * Added support for the PeerTube service.
