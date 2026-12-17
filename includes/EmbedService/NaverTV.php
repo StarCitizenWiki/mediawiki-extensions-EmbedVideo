@@ -44,6 +44,7 @@ final class NaverTV extends AbstractEmbedService {
 	public function getCSPUrls(): array {
 		return [
 			'https://tv.naver.com',
+			'https://m.naver.com',
 		];
 	}
 }

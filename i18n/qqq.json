@@ -27,6 +27,7 @@
 	"embedvideo-service-dailymotion": "{{Optional}}\nThe name of DailyMotion, a video streaming service, see https://www.dailymotion.com/.",
 	"embedvideo-service-deezer": "{{Optional}}\nThe name of Deezer, a subscription-based Hi-Fi music streaming service, see https://deezer.com/.",
 	"embedvideo-service-loom": "{{Optional}}\nThe name of Loom, a subscription-based video hosting platform, see https://www.loom.com/.",
+	"embedvideo-service-naverclip": "{{Optional}}\nThe name of Naver Clip, a video sharing service by Naver.",
 	"embedvideo-service-navertv": "{{Optional}}\nThe name of Naver TV, a video streaming service, see https://tv.naver.com/.",
 	"embedvideo-service-niconico": "{{Optional}}\nThe name of Niconico, a video streaming service, see https://www.nicovideo.jp/.",
 	"embedvideo-service-peertube": "{{Optional}}\nThe name of PeerTube, a video hosting service, see https://peertube.tv/.",
