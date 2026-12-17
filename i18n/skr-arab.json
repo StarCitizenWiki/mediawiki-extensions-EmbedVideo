@@ -1,12 +1,17 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"embedvideo-description": "ایہ فورک تھیا ورژن مشہور ذرائع توں ویڈیو جڑݨ کیتے پارسر فنکشن شامل کریندے۔",
+	"embedvideo-load": "$1 لوڈ کرو",
 	"embedvideo-type-audio": "آڈیو",
+	"embedvideo-type-content": "مواد",
 	"embedvideo-type-video": "وڈیو",
 	"embedvideo-consent-privacy-policy": "رازداری پالیسی",
+	"embedvideo-consent-privacy-notice-text": "$1 ذاتی ڈیٹا جمع کر سڳدے۔",
 	"embedvideo-consent-privacy-notice-continue": "جاری رکھو",
 	"embedvideo-consent-privacy-notice-dismiss": "مکاؤ",
 	"embedvideo-service-dailymotion": "ڈیلی موشن",
@@ -14,5 +19,30 @@
 	"embedvideo-service-vimeo": "ویمیو",
 	"embedvideo-service-youtube": "یوٹیوب",
 	"embedvideo-service-localvideo": "لوکیل فائل",
-	"embedvideo-service-externalvideo": "ٻاہرلی وڈیو"
+	"embedvideo-service-externalvideo": "ٻاہرلی وڈیو",
+	"embedvideo-play": "ویڈیو چلاوو",
+	"embedvideo-error-missingparams": "EmbedVideo وچ لوڑھیں پیرامیٹر غائب ہے۔",
+	"embedvideo-error-service": "EmbedVideo ویڈیو سروس \"$1\" کوں کائنی پچھاݨدا۔",
+	"embedvideo-error-id": "EmbedVideo کوں سروس \"$1\" کیتے غلط id \"$2\" ملیا۔",
+	"embedvideo-error-width": "EmbedVideo کوں غلط چوڑائی پیرامیٹر \"$1\" ملیا۔",
+	"embedvideo-error-height": "EmbedVideo کوں غلط اونچائی پیرامیٹر \"$1\" ملیا۔",
+	"embedvideo-error-alignment": "EmbedVideo کوں الائنمنٹ پیرامیٹر کیتے غیر قانونی قدر \"$1\" ݙتی ڳئی۔ درست قدراں \"left\"، \"center\"، یا \"right\" ہن۔",
+	"embedvideo-error-valignment": "EmbedVideo کوں valignment پیرامیٹر کیتے غیر قانونی قدر \"$1\" ݙتی ڳئی۔ درست قدراں \"top\"، \"middle\"، \"bottom\"، یا \"baseline\" ہن۔",
+	"embedvideo-error-urlargs": "EmbedVideo کوں URL دلیلاں دی تندیر ملی جیندے وچ بگڑیا ڈیٹا یا خالی دلیلاں ہن۔",
+	"embedvideo-error-unknown": "EmbedVideo وچ وڈیو ایمبیڈ بلاک بݨاوݨ دی کوشش ویلے ہک اݨ ڄاݨی غلطی تھی ڳئی۔ ($1)",
+	"embedvideo-error-evp_deprecated": "#evp پارسر فنکشن EmbedVideo 2.0 وچ ختم کر ݙتا ڳیا ہائی۔ مہربانی کر کے اپݨے پارسر فنکشن ٹیگ کوں #ev تے بدل گھنو۔",
+	"embedvideo-error-container": "'container' کیتے ݙتا ڳیا پیرامیٹر غلط ہے۔",
+	"embedvideo-video-long-desc": "$1، $2 کوڈیک، لمبائی $3، $4x$5 پکسلز، کل $6",
+	"embedvideo-audio-long-desc": "$1، $2 کوڈیک، لمبائی $3، کل $4",
+	"embedvideo-error-cantdecode_evu": "$1 توں وڈیو پڑھی کائنی ون٘ڄ سڳدی",
+	"embedvideo-error-url-not-whitelisted": "ݙتا ڳیا url $wgAllowExternalImagesFrom وچ ترتیب کائنی ݙتا ڳیا",
+	"apihelp-embedvideo-summary": "ݙتے ڳئے پیرامیٹراں کیتے بݨایا ڳیا وڈیو ایمبیڈ کوڈ گھنو۔",
+	"apihelp-embedvideo-param-service": "خدمت دا ناں (youtube، twitch وغیرہ)",
+	"apihelp-embedvideo-param-id": "اوں خدمت کیتے وڈیو دی شناخت",
+	"apihelp-embedvideo-param-dimensions": "یا عددی چوڑائی (100) یا چوڑائی ضرب اونچائی (100x100)",
+	"apihelp-embedvideo-param-alignment": "ویڈیو دی الائنمنٹ",
+	"apihelp-embedvideo-param-description": "ویڈیو دی تفصیل",
+	"apihelp-embedvideo-param-container": "frame قبول کریندے، یا خالی چھوڑ ݙیوو",
+	"apihelp-embedvideo-param-urlargs": "ویڈیو url وچ بھیڄݨ کیتے اضافی دلیلاں (کجھ سروساں کیتے)",
+	"apihelp-embedvideo-param-autoresize": "ویڈیو خود سائز بدلے؟ (true یا false)"
 }
