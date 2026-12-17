@@ -1,6 +1,7 @@
 ## Patch Notes
 ### Unreleased
 * Fixed missing Wistia thumbnails on HTTPS wikis by requesting oEmbed metadata over HTTPS.
+* Fixed autoplay arguments for Twitch VODs and clips, SOOP, and SoundCloud. Explicit player arguments now take precedence over autoplay defaults.
 
 ### v4.2.0
 * Added support for the PeerTube service.

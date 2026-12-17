@@ -33,7 +33,7 @@ final class Soop extends AbstractEmbedService {
 
 	/** @inheritDoc */
 	public function getAutoplayParameter(): array {
-		return [];
+		return [ 'autoPlay' => 'true' ];
 	}
 
 	/** @inheritDoc */
