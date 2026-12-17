@@ -5,6 +5,7 @@
 * Added automatic thumbnails for Internet Archive items and Deezer albums, artists, playlists, shows, and episodes.
 * Fixed autoplay arguments for Twitch VODs and clips, SOOP, and SoundCloud. Explicit player arguments now take precedence over autoplay defaults.
 * Restored the browser autoplay permission for TIDAL, Qobuz, Deezer, Apple Music, and Amazon Music players. Use the documented boolean parameter for Twitch autoplay.
+* Fixed named video URLs in EmbedVideo calls and positional video links with query parameters.
 
 ### v4.2.0
 * Added support for the PeerTube service.
