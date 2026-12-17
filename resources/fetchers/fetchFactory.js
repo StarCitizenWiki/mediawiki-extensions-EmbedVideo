@@ -12,7 +12,11 @@ const fetchFactory = function ( service ) {
 			// fetcher = require('./bilibili.js').fetcher;
 			break;
 		case 'ccc':
+			urlManipulation = false;
 			fetcher = oEmbedFetchers.ccc;
+			break;
+		case 'dailymotion':
+			fetcher = oEmbedFetchers.dailymotion;
 			break;
 		case 'loom':
 			fetcher = oEmbedFetchers.loom;
@@ -20,6 +24,9 @@ const fetchFactory = function ( service ) {
 		// Niconico is missing CORS headers
 		case 'niconico':
 			// fetcher = require('./niconico.js').fetcher;
+			break;
+		case 'peertube':
+			fetcher = oEmbedFetchers.peertube;
 			break;
 		case 'soundcloud':
 			urlManipulation = false;
@@ -51,9 +58,9 @@ const fetchFactory = function ( service ) {
 			fetcher = oEmbedFetchers.wistia;
 			break;
 		case 'youtube':
+		case 'youtubevideolist':
 			fetcher = oEmbedFetchers.youtube;
 			break;
-		case 'youtubevideolist':
 		case 'youtubeplaylist':
 			urlManipulation = false;
 			fetcher = oEmbedFetchers.youtubeplaylist;

@@ -23,7 +23,11 @@ const youtube = function ( url ) {
 };
 
 const youtubeplaylist = function ( url ) {
-	return oembed( 'https://www.youtube-nocookie.com/oembed?url=' + url );
+	const embedUrl = new URL( url, 'https://www.youtube-nocookie.com' );
+	const watchUrl = new URL( '/playlist', 'https://www.youtube.com' );
+	watchUrl.searchParams.set( 'list', embedUrl.searchParams.get( 'list' ) );
+
+	return oembed( 'https://www.youtube-nocookie.com/oembed?url=' + encodeURIComponent( watchUrl.href ) );
 };
 
 const vimeo = function ( url ) {
@@ -70,7 +74,21 @@ const loom = function ( url ) {
 };
 
 const ccc = function ( url ) {
-	return oembed( 'https://media.ccc.de/public/oembed?url=https://media.ccc.de/v/' + url );
+	const embedUrl = new URL( url, 'https://media.ccc.de' );
+	const watchUrl = 'https://media.ccc.de/v/' + embedUrl.pathname.split( '/' )[ 2 ];
+
+	return oembed( 'https://media.ccc.de/public/oembed?url=' + encodeURIComponent( watchUrl ) );
+};
+
+const dailymotion = function ( id ) {
+	return oembed( 'https://api.dailymotion.com/video/' + encodeURIComponent( id ) +
+		'?fields=title,thumbnail_url,duration' );
+};
+
+const peertube = function ( id ) {
+	const watchUrl = 'https://peertube.tv/w/' + encodeURIComponent( id );
+
+	return oembed( 'https://peertube.tv/services/oembed?url=' + encodeURIComponent( watchUrl ) );
 };
 
 const wistia = function ( url ) {
@@ -106,6 +124,8 @@ module.exports = {
 	spotifyplaylist,
 	soundcloud,
 	ccc,
+	dailymotion,
+	peertube,
 	wistia,
 	reddit
 };
