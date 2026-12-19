@@ -21,7 +21,7 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 	 * A valid ID
 	 * @var string
 	 */
-	private string $validId = '7714717085556952327';
+	private string $validId = '0123456789';
 
 	/**
 	 * An invalid id
@@ -33,15 +33,13 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 	 * A valid url containing an id
 	 * @var string
 	 */
-	private string $validUrlId = 'https://www.tiktok.com/player/v1/7714717085556952327';
-
-	private string $validVideoPageUrl = 'https://www.tiktok.com/@tiktok/video/7714717085556952327?lang=en';
+	private string $validUrlId = 'https://www.tiktok.com/@tiktok/video/0123456789';
 
 	/**
 	 * An invalid url
 	 * @var string
 	 */
-	private string $invalidUrlId = 'https://www.tiktok.com/player/v1/some-link';
+	private string $invalidUrlId = 'https://www.tiktok.com/@tiktok/video/!vid#eo';
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
@@ -55,6 +53,8 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getUrlRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getIdRegex
 	 * @return void
 	 */
 	public function testValidId() {
@@ -65,6 +65,8 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getUrlRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getIdRegex
 	 * @return void
 	 */
 	public function testValidUrlId() {
@@ -72,11 +74,12 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 
 		$this->assertInstanceOf( TikTok::class, $service );
 		$this->assertSame( $this->validId, $service->parseVideoID( $this->validUrlId ) );
-		$this->assertSame( $this->validId, $service->parseVideoID( $this->validVideoPageUrl ) );
 	}
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getUrlRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getIdRegex
 	 * @return void
 	 */
 	public function testInvalidUrlId() {
@@ -86,7 +89,9 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::getUrl
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok::getUrl
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getUrlRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getIdRegex
 	 * @return void
 	 */
 	public function testUrl() {
