@@ -46,7 +46,7 @@ class KickTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testInvalidId() {
-		$this->expectException( InvalidArgumentException::class );
+		$this->expectException( EmbedVideoException::class );
 
 		new Kick( $this->invalidId );
 	}
@@ -83,7 +83,7 @@ class KickTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testInvalidUrlId() {
-		$this->expectException( InvalidArgumentException::class );
+		$this->expectException( EmbedVideoException::class );
 		new Kick( $this->invalidUrlId );
 	}
 
@@ -123,5 +123,26 @@ class KickTest extends MediaWikiIntegrationTestCase {
 			$this->validId,
 			$parser->getStripState()->unstripNoWiki( $out[0] )
 		);
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEVU
+	 */
+	public function testEvuWithoutChannelReturnsInlineError(): void {
+		$parser = $this->getServiceContainer()->getParser();
+		$parser->setOptions( ParserOptions::newFromAnon() );
+		$parser->clearState();
+
+		$out = EmbedVideo::parseEVU(
+			$parser,
+			new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ),
+			[ 'https://kick.com/' ]
+		);
+
+		$this->assertSame( [
+			'Provided ID could not be validated.',
+			'noparse' => true,
+			'isHTML' => true,
+		], $out );
 	}
 }

@@ -27,7 +27,7 @@ class Kick extends AbstractEmbedService {
 	 */
 	protected function getUrlRegex(): array {
 		return [
-			'#kick\.com/([\d\w-]+)?#is'
+			'#kick\.com/([\d\w-]+)#is'
 		];
 	}
 
