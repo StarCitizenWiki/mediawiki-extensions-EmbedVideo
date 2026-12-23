@@ -15,28 +15,9 @@ use MediaWikiIntegrationTestCase;
  */
 class TikTokOEmbedTest extends MediaWikiIntegrationTestCase {
 
-	/**
-	 * A valid ID
-	 * @var string
-	 */
 	private string $validId = '0123456789';
-
-	/**
-	 * An invalid id
-	 * @var string
-	 */
 	private string $invalidId = '!Foo-Bar';
-
-	/**
-	 * A valid url containing an id
-	 * @var string
-	 */
 	private string $validUrlId = 'https://www.tiktok.com/@channel/video/0123456789';
-
-	/**
-	 * An invalid url
-	 * @var string
-	 */
 	private string $invalidUrlId = 'https://www.tiktok.com/!vid#eo';
 
 	/**
