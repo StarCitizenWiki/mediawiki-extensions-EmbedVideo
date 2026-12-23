@@ -96,6 +96,7 @@ final class EmbedServiceFactory {
 		DeezerShow::class,
 		DeezerTrack::class,
 		ExternalVideo::class,
+		Facebook::class,
 		Kick::class,
 		Loom::class,
 		NaverClip::class,
@@ -214,6 +215,9 @@ final class EmbedServiceFactory {
 
 			case 'externalvideo':
 				return new ExternalVideo( $id );
+
+			case 'facebook':
+				return new Facebook( $id );
 
 			case 'kick':
 				return new Kick( $id );
