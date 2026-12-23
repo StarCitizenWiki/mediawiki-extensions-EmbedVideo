@@ -1,6 +1,8 @@
 ## Patch Notes
 ### Unreleased
 * Fixed missing Wistia thumbnails on HTTPS wikis by requesting oEmbed metadata over HTTPS.
+* Fixed automatic thumbnails for media.ccc.de and YouTube video lists and playlists. Added automatic thumbnails for PeerTube.TV and Dailymotion.
+* Added automatic thumbnails for Internet Archive items and Deezer albums, artists, playlists, shows, and episodes.
 
 ### v4.2.0
 * Added support for the PeerTube service.

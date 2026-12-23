@@ -503,6 +503,8 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 
 		$this->assertStringContainsString( '<a data-mw-iframeconfig="', $output[0] );
 		$this->assertStringContainsString( '//archive.org/embed/example', $output[0] );
+		$this->assertStringContainsString( 'data-service="archiveorg"', $output[0] );
+		$this->assertStringContainsString( 'data-service-key="archiveorg"', $output[0] );
 	}
 
 	public static function provideAllowedServiceAliases(): iterable {

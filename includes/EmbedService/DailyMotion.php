@@ -45,6 +45,8 @@ final class DailyMotion extends AbstractEmbedService {
 			'https://dailymotion.com',
 			'https://geo.dailymotion.com',
 			'https://www.dailymotion.com',
+			'https://api.dailymotion.com',
+			'https://*.dmcdn.net',
 		];
 	}
 }
