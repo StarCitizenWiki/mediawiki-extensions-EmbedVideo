@@ -27,6 +27,7 @@
 	"embedvideo-service-chzzk": "{{Optional}}\nThe name of CHZZK, a live streaming and clip sharing service by Naver.",
 	"embedvideo-service-dailymotion": "{{Optional}}\nThe name of DailyMotion, a video streaming service, see https://www.dailymotion.com/.",
 	"embedvideo-service-deezer": "{{Optional}}\nThe name of Deezer, a subscription-based Hi-Fi music streaming service, see https://deezer.com/.",
+	"embedvideo-service-kick": "{{Optional}}\nThe name of Kick, a live streaming website, see https://kick.com/.",
 	"embedvideo-service-loom": "{{Optional}}\nThe name of Loom, a subscription-based video hosting platform, see https://www.loom.com/.",
 	"embedvideo-service-naverclip": "{{Optional}}\nThe name of Naver Clip, a video sharing service by Naver.",
 	"embedvideo-service-navertv": "{{Optional}}\nThe name of Naver TV, a video streaming service, see https://tv.naver.com/.",
