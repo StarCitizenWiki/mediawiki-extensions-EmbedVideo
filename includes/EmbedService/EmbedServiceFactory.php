@@ -14,6 +14,7 @@ use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerEpisode;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerPlaylist;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerShow;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerTrack;
+use MediaWiki\Extension\EmbedVideo\EmbedService\Kick\Kick;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Qobuz\QobuzAlbum;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Qobuz\QobuzTrack;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Spotify\SpotifyAlbum;
@@ -95,6 +96,7 @@ final class EmbedServiceFactory {
 		DeezerShow::class,
 		DeezerTrack::class,
 		ExternalVideo::class,
+		Kick::class,
 		Loom::class,
 		NaverClip::class,
 		NaverTV::class,
@@ -212,6 +214,9 @@ final class EmbedServiceFactory {
 
 			case 'externalvideo':
 				return new ExternalVideo( $id );
+
+			case 'kick':
+				return new Kick( $id );
 
 			case 'loom':
 				return new Loom( $id );
