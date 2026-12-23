@@ -17,22 +17,8 @@ use MediaWikiIntegrationTestCase;
  */
 class KickTest extends MediaWikiIntegrationTestCase {
 
-	/**
-	 * A valid ID
-	 * @var string
-	 */
 	private string $validId = '012-foo-123';
-
-	/**
-	 * An invalid id
-	 * @var string
-	 */
 	private string $invalidId = '!Foo-Bar';
-
-	/**
-	 * A valid url containing an id
-	 * @var string
-	 */
 	private string $validUrlId = 'https://kick.com/012-foo-123';
 
 	/**

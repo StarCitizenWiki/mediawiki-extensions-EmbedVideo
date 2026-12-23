@@ -26,7 +26,6 @@ class Kick extends AbstractEmbedService {
 	 * @inheritDoc
 	 */
 	protected function getUrlRegex(): array {
-		// Clip share links can use a query parameter on the channel URL.
 		return [
 			'#\A(?:https?:)?//(?:(?:www|player)\.)?kick\.com/([a-z0-9_-]+)/?\z#i',
 		];
