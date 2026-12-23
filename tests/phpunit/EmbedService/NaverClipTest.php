@@ -20,6 +20,31 @@ class NaverClipTest extends MediaWikiIntegrationTestCase {
 	private const MIGRATED_ID = 'CBCB7F2FF83308B9EE53110A5FA877A403EC';
 	private const PLAYER = 'https://m.naver.com/shorts/oembed/?seedMediaId=';
 
+	/**
+	 * @dataProvider providePublishedIframeUrls
+	 */
+	public function testPublishedIframeUrl( string $input, string $expected ): void {
+		$service = EmbedServiceFactory::newFromName( 'clip-viewer.naver', $input );
+		$this->assertInstanceOf( NaverClip::class, $service );
+		$this->assertSame( $expected, $service->getUrl() );
+	}
+
+	public static function providePublishedIframeUrls(): iterable {
+		$player = 'https://clip-viewer.naver.com/oembed/';
+		yield 'Share iframe' => [
+			$player . '?seedMediaId=' . self::NATIVE_ID . '&amp;mediaType=SHORT_FORM&amp;serviceType=CLIP',
+			self::PLAYER . self::NATIVE_ID . '&serviceType=CLIP',
+		];
+		yield 'oEmbed iframe' => [
+			$player . '?mediaId=' . self::NATIVE_ID . '&mediaType=VOD&serviceType=CLIP',
+			self::PLAYER . self::NATIVE_ID . '&serviceType=CLIP',
+		];
+		yield 'migrated oEmbed iframe' => [
+			$player . '?mediaId=' . self::MIGRATED_ID . '&mediaType=LONG_FORM&serviceType=NTV',
+			self::PLAYER . self::MIGRATED_ID . '&serviceType=NTV',
+		];
+	}
+
 	public function testCanonicalUrl(): void {
 		foreach ( [
 			self::NATIVE_ID,
@@ -50,13 +75,22 @@ class NaverClipTest extends MediaWikiIntegrationTestCase {
 		yield 'NaverTV ID' => [ '90661908' ];
 		yield 'lookalike host' => [ 'https://m.naver.com.example.org/shorts/?seedMediaId=' . self::NATIVE_ID ];
 		yield 'unsupported path' => [ 'https://m.naver.com/other/?seedMediaId=' . self::NATIVE_ID ];
+		yield 'lookalike iframe host' => [
+			'https://clip-viewer.naver.com.example.org/oembed/?mediaId=' . self::NATIVE_ID,
+		];
+		yield 'wrong path for iframe host' => [
+			'https://clip-viewer.naver.com/shorts/?seedMediaId=' . self::NATIVE_ID,
+		];
+		yield 'JSON endpoint is not a player' => [
+			'https://m.naver.com/shorts/oEmbed?seedMediaId=' . self::NATIVE_ID,
+		];
 		yield 'unsupported service type' => [ self::PLAYER . self::NATIVE_ID . '&serviceType=OTHER' ];
 		yield 'malformed ID' => [ self::PLAYER . 'invalid' ];
 	}
 
 	public function testLegacyRedirectHost(): void {
 		$service = new NaverTV( '90661908' );
-		$this->assertSame( '//tv.naver.com/embed/90661908', $service->getUrl() );
+		$this->assertSame( 'https://tv.naver.com/embed/90661908', $service->getUrl() );
 		$this->assertContains( 'https://m.naver.com', $service->getCSPUrls() );
 	}
 }

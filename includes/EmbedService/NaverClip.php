@@ -31,25 +31,34 @@ final class NaverClip extends AbstractEmbedService {
 		}
 
 		$url = parse_url( html_entity_decode( $id, ENT_QUOTES | ENT_HTML5 ) );
-		if ( strtolower( $url['host'] ?? '' ) !== 'm.naver.com'
+		$host = strtolower( $url['host'] ?? '' );
+		$path = rtrim( $url['path'] ?? '', '/' );
+		$validPath = match ( $host ) {
+			'm.naver.com' => in_array( $path, [ '/shorts', '/shorts/oembed' ], true ),
+			'clip-viewer.naver.com' => $path === '/oembed',
+			default => false,
+		};
+		if ( !$validPath
 			|| !in_array( strtolower( $url['scheme'] ?? 'https' ), [ 'http', 'https' ], true )
 			|| isset( $url['user'] ) || isset( $url['pass'] ) || isset( $url['port'] )
-			|| !in_array( rtrim( $url['path'] ?? '', '/' ), [ '/shorts', '/shorts/oembed' ], true )
 		) {
 			throw new EmbedVideoException( 'Provided ID could not be validated.' );
 		}
 
 		parse_str( $url['query'] ?? '', $params );
-		$seedMediaId = $params['seedMediaId'] ?? null;
+		$mediaId = $params['seedMediaId'] ?? null;
+		if ( $host === 'clip-viewer.naver.com' ) {
+			$mediaId ??= $params['mediaId'] ?? null;
+		}
 		$serviceType = $params['serviceType'] ?? 'CLIP';
-		if ( !is_string( $seedMediaId ) || !preg_match( self::ID_PATTERN, $seedMediaId )
+		if ( !is_string( $mediaId ) || !preg_match( self::ID_PATTERN, $mediaId )
 			|| !in_array( $serviceType, self::SERVICES, true )
 		) {
 			throw new EmbedVideoException( 'Provided ID could not be validated.' );
 		}
 
 		$this->serviceType = $serviceType;
-		return strtoupper( $seedMediaId );
+		return strtoupper( $mediaId );
 	}
 
 	/**

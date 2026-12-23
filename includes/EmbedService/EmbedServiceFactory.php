@@ -42,6 +42,7 @@ final class EmbedServiceFactory {
 		'applemusic' => 'applemusictrack',
 		'archive' => 'archiveorg',
 		'archive.org' => 'archiveorg',
+		'clip-viewer.naver' => 'naverclip',
 		'deezer' => 'deezertrack',
 		'deezerpodcast' => 'deezershow',
 		'deezerpodcastepisode' => 'deezerepisode',
