@@ -743,6 +743,67 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 		yield 'Amazon Music' => [ 'amazonmusic', 'B00A9SD43S' ];
 	}
 
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo
+	 * @dataProvider provideYouTubeUrlSyntax
+	 */
+	public function testParseYouTubeUrlWithQueryArguments( string $syntax, bool $relative = false ): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', true );
+		$url = 'https://www.youtube.com/watch?v=pSsYTj9kCHE&start=12';
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$html = $this->getParser()->parse(
+			sprintf( $syntax, $relative ? substr( $url, 6 ) : $url ),
+			Title::makeTitle( NS_MAIN, 'EmbedVideo parser test' ),
+			$options
+		)->getContentHolderText();
+
+		$this->assertStringContainsString( 'data-service="youtube"', $html );
+		$this->assertStringContainsString( '/embed/pSsYTj9kCHE', $html );
+	}
+
+	public static function provideYouTubeUrlSyntax(): iterable {
+		yield 'positional ID' => [ '{{#ev:youtube|%s}}' ];
+		yield 'named ID after dimensions' => [ '{{#ev:youtube|dimensions=640|id=%s}}' ];
+		yield 'named ID in the sixth slot' => [ '{{#ev:youtube||640||||id=%s}}' ];
+		yield 'protocol-relative ID' => [ '{{#ev:youtube|%s}}', true ];
+		yield 'positional player link' => [ '{{#evl:%s|Watch this video|service=youtube}}' ];
+		yield 'named player link' => [ '{{#evl:id=%s|text=Watch this video|service=youtube}}' ];
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo
+	 * @dataProvider providePositionalArguments
+	 */
+	public function testParseEVPositionalArguments( array $args, array $expectedFragments ): void {
+		$this->overrideConfigValues( [
+			'EmbedVideoRequireConsent' => true,
+			'EmbedVideoMinWidth' => 0,
+			'EmbedVideoDefaultWidth' => 640,
+		] );
+		$parser = $this->getParser();
+		$output = EmbedVideo::parseEV(
+			$parser,
+			$this->getFrame( $parser ),
+			[ 'youtube', 'pSsYTj9kCHE', ...$args ],
+			false
+		);
+		$html = $this->resolveHtml( $parser, $output );
+
+		foreach ( $expectedFragments as $fragment ) {
+			$this->assertStringContainsString( $fragment, $html );
+		}
+	}
+
+	public static function providePositionalArguments(): iterable {
+		yield 'zero uses the default width' => [ [ '0' ], [ 'style="width:640px"' ] ];
+		yield 'raw URL arguments' => [ [ '', '', '', '', 'start=12&end=30' ], [ 'start=12&amp;end=30' ] ];
+		yield 'named caption in the sixth slot' => [
+			[ 'urlArgs=start=12', '', '', '', 'description=See urlArgs' ],
+			[ 'See urlArgs', 'start=12' ],
+		];
+	}
+
 	private function mockLocalPosterLookup( LocalFile|false $file ): void {
 		$localRepo = $this->createMock( LocalRepo::class );
 		$localRepo->method( 'findFile' )->willReturn( $file );

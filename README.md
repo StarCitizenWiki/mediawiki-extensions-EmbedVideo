@@ -162,6 +162,9 @@ Alternatively each parameter can be used in any order as a named parameter. The 
 **Do note** mixing named and unnamed parameters will require you to add all unnamed parameters (and blanks) in the previously mentioned order.
 E.g. using named id and unnamed description `{{#ev:service||||This is the Description|id=abc}}`/ `{{#ev:service|id=abc|||This is the Description}}`
 
+A full video URL can be passed as a positional argument or as the named `id` argument in `#ev` and `#evl`.
+For example, `{{#ev:youtube|id=https://www.youtube.com/watch?v=pSsYTj9kCHE}}` accepts the YouTube watch URL.
+
 When consent is required, EmbedVideo requests autoplay after the viewer loads the player.
 Set a provider's autoplay parameter in `urlArgs` to override that default. For example,
 `{{#ev:youtube|id=pSsYTj9kCHE|urlArgs=autoplay=0}}` disables autoplay.
