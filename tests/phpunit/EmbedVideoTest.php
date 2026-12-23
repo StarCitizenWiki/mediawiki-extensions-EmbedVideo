@@ -709,6 +709,26 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringContainsString( '>Load content</button>', $html );
 	}
 
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Bandcamp
+	 */
+	public function testParseBandcampEmbedWithUrlArgs(): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', true );
+		$urlArgs = 'size=small/bgcol=ffffff/linkcol=0687f5/track=4144869549/transparent=true/';
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$html = $this->getParser()->parse(
+			'{{#ev:bandcamp|3805195925|urlArgs = ' . $urlArgs . '}}',
+			Title::makeTitle( NS_MAIN, 'EmbedVideo parser test' ),
+			$options
+		)->getContentHolderText();
+
+		$this->assertStringContainsString(
+			'"src":"//bandcamp.com/EmbeddedPlayer/album=3805195925/' . $urlArgs . '"',
+			html_entity_decode( $html )
+		);
+	}
+
 	public static function provideAutoplayPolicy(): iterable {
 		yield 'YouTube autoplay override' => [
 			true,
