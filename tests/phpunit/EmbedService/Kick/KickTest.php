@@ -36,12 +36,6 @@ class KickTest extends MediaWikiIntegrationTestCase {
 	private string $validUrlId = 'https://kick.com/012-foo-123';
 
 	/**
-	 * An invalid url
-	 * @var string
-	 */
-	private string $invalidUrlId = 'https://kick.com/!vid#eo';
-
-	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
 	 * @return void
 	 */
@@ -80,11 +74,20 @@ class KickTest extends MediaWikiIntegrationTestCase {
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Kick\Kick::getUrlRegex
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Kick\Kick::getIdRegex
-	 * @return void
+	 * @dataProvider provideInvalidUrls
 	 */
-	public function testInvalidUrlId() {
+	public function testInvalidUrlId( string $url ): void {
 		$this->expectException( EmbedVideoException::class );
-		new Kick( $this->invalidUrlId );
+		new Kick( $url );
+	}
+
+	public static function provideInvalidUrls(): iterable {
+		yield 'invalid channel' => [ 'https://kick.com/!vid#eo' ];
+		yield 'channel VOD' => [ 'https://kick.com/012-foo-123/videos/01900000-0000-7000-8000-000000000000' ];
+		yield 'direct VOD' => [ 'https://kick.com/video/01900000-0000-7000-8000-000000000000' ];
+		yield 'clip path' => [ 'https://kick.com/012-foo-123/clips/clip_1234' ];
+		yield 'clip query' => [ 'https://kick.com/012-foo-123?clip=clip_1234' ];
+		yield 'unrelated host' => [ 'https://notkick.com/012-foo-123' ];
 	}
 
 	/**
@@ -97,7 +100,8 @@ class KickTest extends MediaWikiIntegrationTestCase {
 	public function testUrl() {
 		$service = new Kick( $this->validUrlId );
 
-		$this->assertStringContainsString( 'https://player.kick.com/', $service->getUrl() );
+		$this->assertSame( 'https://player.kick.com/012-foo-123', $service->getUrl() );
+		$this->assertSame( $this->validId, $service->parseVideoID( 'https://player.kick.com/012-foo-123/' ) );
 	}
 
 	/**
@@ -113,9 +117,10 @@ class KickTest extends MediaWikiIntegrationTestCase {
 		$parser->clearState();
 
 		$out = EmbedVideo::parseEVU(
-			$parser, new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ), [
-			$this->validUrlId
-		] );
+			$parser,
+			new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ),
+			[ $this->validUrlId ]
+		);
 
 		$this->assertIsArray( $out );
 		$this->assertCount( 2, $out );

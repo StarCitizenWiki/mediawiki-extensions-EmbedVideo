@@ -26,8 +26,9 @@ class Kick extends AbstractEmbedService {
 	 * @inheritDoc
 	 */
 	protected function getUrlRegex(): array {
+		// Clip share links can use a query parameter on the channel URL.
 		return [
-			'#kick\.com/([\d\w-]+)#is'
+			'#\A(?:https?:)?//(?:(?:www|player)\.)?kick\.com/([a-z0-9_-]+)/?\z#i',
 		];
 	}
 
@@ -36,7 +37,7 @@ class Kick extends AbstractEmbedService {
 	 */
 	protected function getIdRegex(): array {
 		return [
-			'#^([\d\w-]+)$#is'
+			'#\A([a-z0-9_-]+)\z#i',
 		];
 	}
 
@@ -52,7 +53,7 @@ class Kick extends AbstractEmbedService {
 	 */
 	public function getCSPUrls(): array {
 		return [
-			'https://player.kick.com'
+			'https://player.kick.com',
 		];
 	}
 }
