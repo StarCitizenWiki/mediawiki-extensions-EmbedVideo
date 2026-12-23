@@ -94,8 +94,9 @@ class TwitchClipTest extends MediaWikiIntegrationTestCase {
 		$service = new TwitchClip( $this->validUrlId );
 
 		$url = $service->getUrl();
-		$this->assertStringContainsString( '?clip=', $url );
+		$this->assertStringStartsWith( 'https://clips.twitch.tv/embed?', $url );
 		parse_str( parse_url( $url, PHP_URL_QUERY ), $args );
+		$this->assertSame( $this->validId, $args['clip'] );
 		$this->assertSame( 'false', $args['autoplay'] );
 
 		$service->setDefaultUrlArgs( $service->getAutoplayParameter() );

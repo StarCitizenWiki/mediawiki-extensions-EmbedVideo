@@ -349,6 +349,7 @@ class EmbedVideo {
 
 		if ( $fromTag === true ) {
 			$supportedArgs['service'] = $args['service'] ?? null;
+			$supportedArgs['urlArgs'] = $args['urlargs'] ?? '';
 
 			return array_merge( $supportedArgs, $args );
 		}

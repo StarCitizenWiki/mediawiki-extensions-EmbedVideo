@@ -704,6 +704,16 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 			'{{#ev:soop|183880595}}',
 			'/183880595/embed?showChat=false&autoPlay=false&',
 		];
+		yield 'SOOP tag autoplay override' => [
+			true,
+			'<soop urlArgs="autoPlay=false">183880595</soop>',
+			'/183880595/embed?autoPlay=false&',
+		];
+		yield 'SoundCloud tag autoplay override' => [
+			true,
+			'<soundcloud urlArgs="auto_play=false">https://soundcloud.com/forss/flickermood</soundcloud>',
+			'&auto_play=false&',
+		];
 	}
 
 	/**

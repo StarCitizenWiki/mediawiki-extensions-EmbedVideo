@@ -94,8 +94,9 @@ class TwitchVodTest extends MediaWikiIntegrationTestCase {
 		$service = new TwitchVod( $this->validUrlId );
 
 		$url = $service->getUrl();
-		$this->assertStringContainsString( '?video=', $url );
+		$this->assertStringStartsWith( 'https://player.twitch.tv/?', $url );
 		parse_str( parse_url( $url, PHP_URL_QUERY ), $args );
+		$this->assertSame( $this->validId, $args['video'] );
 		$this->assertSame( 'false', $args['autoplay'] );
 
 		$service->setDefaultUrlArgs( $service->getAutoplayParameter() );
