@@ -108,18 +108,21 @@ class TikTokOEmbedTest extends MediaWikiIntegrationTestCase {
 		$options = ParserOptions::newFromAnon();
 		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
 		$output = $this->getServiceContainer()->getParser()->parse(
-			'{{#ev:tiktokoembed|' . $this->validUrlId . '}}',
+			'{{#ev:tiktokoembed|' . $this->validUrlId . '|320x560}}',
 			Title::makeTitle( NS_MAIN, 'TikTok player consent test' ),
 			$options
 		);
 		$html = $output->getContentHolderText();
 		$this->assertStringContainsString( 'https://www.tiktok.com/player/v1/0123456789', $html );
+		$this->assertContains( 'https://www.tiktok.com', $output->getExtraCSPDefaultSrcs() );
 		if ( $consent !== false ) {
 			$this->assertStringContainsString( 'class="embedvideo-consent"', $html );
-			$this->assertStringContainsString( 'data-mw-iframeconfig=', $html );
 			$this->assertStringNotContainsString( '<iframe', $html );
+			$config = $this->readIframeConfig( $html );
+			$this->assertSame( 320, $config['width'] );
+			$this->assertSame( 560, $config['height'] );
 		} else {
-			$this->assertStringContainsString( '<iframe', $html );
+			$this->assertMatchesRegularExpression( '/<iframe\b[^>]*\bwidth="320"[^>]*\bheight="560"/', $html );
 			$this->assertStringNotContainsString( 'class="embedvideo-consent"', $html );
 		}
 	}
@@ -128,5 +131,28 @@ class TikTokOEmbedTest extends MediaWikiIntegrationTestCase {
 		yield 'ask for consent' => [ true ];
 		yield 'remember consent' => [ 'remember' ];
 		yield 'no consent screen' => [ false ];
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEVL
+	 */
+	public function testVideoLinkUsesPlayerUrlAndRegistersCsp(): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', true );
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$output = $this->getServiceContainer()->getParser()->parse(
+			'{{#evl:' . $this->validUrlId . '|Watch|service=tiktokoembed}}',
+			Title::makeTitle( NS_MAIN, 'TikTok video link test' ),
+			$options
+		);
+
+		$config = $this->readIframeConfig( $output->getContentHolderText() );
+		$this->assertSame( 'https://www.tiktok.com/player/v1/0123456789?autoplay=0&rel=0', $config['src'] );
+		$this->assertContains( 'https://www.tiktok.com', $output->getExtraCSPDefaultSrcs() );
+	}
+
+	private function readIframeConfig( string $html ): array {
+		$this->assertSame( 1, preg_match( '/data-mw-iframeconfig="([^"]+)"/', $html, $matches ) );
+		return json_decode( html_entity_decode( $matches[1], ENT_QUOTES ), true, 512, JSON_THROW_ON_ERROR );
 	}
 }
