@@ -10,7 +10,7 @@ final class Facebook extends AbstractEmbedService {
 	 * @inheritDoc
 	 */
 	public function getBaseUrl(): string {
-		return 'https://www.facebook.com/plugins/video.php?href=https://www.facebook.com/reel/%1$s';
+		return 'https://www.facebook.com/plugins/video.php';
 	}
 
 	/**
@@ -34,26 +34,22 @@ final class Facebook extends AbstractEmbedService {
 	 */
 	protected function getIdRegex(): array {
 		return [
-			'#^(\d+)$#is'
+			'#\A([0-9]+)\z#',
 		];
 	}
 
-    /**
+	/**
 	 * @inheritDoc
 	 */
 	public function getUrl(): string {
-		$urlArgs = $this->urlArgs;
-        $parsedArgs = [];
-		if ( !empty( $urlArgs ) ) {
-			// Break down the url args if not empty
-			parse_str( $this->getUrlArgs(), $parsedArgs );
-		}
-		// no autoplay to avoid video being auto-muted, for facebook embeds width and height has to be added to the query string
-		$parsedArgs['autoplay'] = '0';
-		$parsedArgs['width'] = $this->getWidth();
-		$parsedArgs['height'] = $this->getHeight();
-		$urlArgs = http_build_query( $parsedArgs );
-		return sprintf( '%s&%s', sprintf( $this->getBaseUrl(), $this->getId() ), $urlArgs );
+		// Use the validated reel ID even if the caller supplied an href option.
+		$args = array_replace( $this->urlArgs, [
+			'href' => 'https://www.facebook.com/reel/' . $this->getId(),
+			'autoplay' => '0',
+			'width' => $this->getWidth(),
+			'height' => $this->getHeight(),
+		] );
+		return wfAppendQuery( $this->getBaseUrl(), $args );
 	}
 
 	/**
@@ -68,7 +64,7 @@ final class Facebook extends AbstractEmbedService {
 	 */
 	public function getCSPUrls(): array {
 		return [
-			'https://www.facebook.com'
+			'https://www.facebook.com',
 		];
 	}
 }

@@ -94,15 +94,30 @@ class FacebookTest extends MediaWikiIntegrationTestCase {
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getIdRegex
 	 * @return void
 	 */
-	public function testUrl() {
+	public function testUrl(): void {
 		$service = new Facebook( $this->validUrlId );
+		$service->setWidth( 320 );
+		$service->setHeight( 560 );
+		$service->setUrlArgs( [
+			'href' => 'https://www.facebook.com/reel/12345',
+			'autoplay' => '1',
+			'show_text' => 'true',
+		] );
 
-		$this->assertStringContainsString( 'https://www.facebook.com/plugins/video.php?href=https://www.facebook.com/reel/', $service->getUrl() );
+		$url = $service->getUrl();
+		$this->assertStringStartsWith( 'https://www.facebook.com/plugins/video.php?', $url );
+		$this->assertSame( 1, substr_count( $url, 'href=' ) );
+		parse_str( parse_url( $url, PHP_URL_QUERY ), $query );
+		$this->assertSame( $this->validUrlId, $query['href'] );
+		$this->assertSame( '0', $query['autoplay'] );
+		$this->assertSame( '320', $query['width'] );
+		$this->assertSame( '560', $query['height'] );
+		$this->assertSame( 'true', $query['show_text'] );
 	}
-	
+
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::getUrl
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getUrl
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEVU
 	 * @return void
 	 * @throws Exception
@@ -113,9 +128,10 @@ class FacebookTest extends MediaWikiIntegrationTestCase {
 		$parser->clearState();
 
 		$out = EmbedVideo::parseEVU(
-			$parser, new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ), [
-			$this->validUrlId
-		] );
+			$parser,
+			new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ),
+			[ $this->validUrlId ]
+		);
 
 		$this->assertIsArray( $out );
 		$this->assertCount( 2, $out );
