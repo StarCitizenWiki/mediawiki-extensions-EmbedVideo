@@ -1,7 +1,11 @@
 {
-	"extends": [
-		"stylelint-config-idiomatic-order",
-		"stylelint-config-wikimedia"
-	],
-	"rules": {}
+	"extends": "stylelint-config-wikimedia",
+	"overrides": [
+		{
+			"files": [ "**/*.less" ],
+			"rules": {
+				"no-descending-specificity": null
+			}
+		}
+	]
 }
