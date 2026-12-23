@@ -93,15 +93,42 @@ class BandcampTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::getUrl
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Bandcamp::getUrl
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Bandcamp::getUrlRegex
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Bandcamp::getIdRegex
 	 * @return void
 	 */
 	public function testUrl() {
 		$service = new Bandcamp( $this->validUrlId );
+		$service->setDefaultUrlArgs( $service->getAutoplayParameter() );
 
-		$this->assertStringContainsString( '//bandcamp.com/EmbeddedPlayer/album=', $service->getUrl() );
+		$this->assertSame(
+			'//bandcamp.com/EmbeddedPlayer/album=1003592798/' .
+			'size=large/bgcol=181a1b/linkcol=056cc4/artwork=small/transparent=true/',
+			$service->getUrl()
+		);
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Bandcamp::setUrlArgs
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Bandcamp::getUrl
+	 */
+	public function testUrlWithCustomOptions(): void {
+		$service = new Bandcamp( $this->validId );
+		$this->assertTrue( $service->setUrlArgs( 'size=small/track=4144869549' ) );
+
+		$expected = '//bandcamp.com/EmbeddedPlayer/album=1003592798/size=small/track=4144869549/';
+		$this->assertSame( $expected, $service->getUrl() );
+		$this->assertSame( $expected, $service->getUrl() );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Bandcamp::setUrlArgs
+	 */
+	public function testRejectsQueryDelimiterInUrlArgs(): void {
+		$service = new Bandcamp( $this->validId );
+
+		$this->assertFalse( $service->setUrlArgs( 'size=small%3Ftrack=4144869549/' ) );
 	}
 
 	/**
