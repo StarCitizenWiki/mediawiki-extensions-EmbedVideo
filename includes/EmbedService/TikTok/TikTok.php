@@ -44,7 +44,6 @@ class TikTok extends AbstractEmbedService {
 	 * @inheritDoc
 	 */
 	public function getUrl(): string {
-		// Keep the player paused and limit related videos to the current author.
 		$args = array_replace( $this->urlArgs, [ 'autoplay' => '0', 'rel' => '0' ] );
 		return wfAppendQuery( sprintf( $this->getBaseUrl(), $this->getId() ), $args );
 	}
