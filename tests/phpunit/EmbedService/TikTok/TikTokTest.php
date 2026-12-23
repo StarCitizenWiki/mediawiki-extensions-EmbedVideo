@@ -17,23 +17,10 @@ use MediaWikiIntegrationTestCase;
  */
 class TikTokTest extends MediaWikiIntegrationTestCase {
 
-	/**
-	 * A valid ID
-	 * @var string
-	 */
-	private string $validId = '0123456789';
-
-	/**
-	 * An invalid id
-	 * @var string
-	 */
-	private string $invalidId = '<Foo>';
-
-	/**
-	 * A valid url containing an id
-	 * @var string
-	 */
 	private const VALID_POST_URL = 'https://www.tiktok.com/@tiktok/video/0123456789';
+
+	private string $validId = '0123456789';
+	private string $invalidId = '<Foo>';
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
