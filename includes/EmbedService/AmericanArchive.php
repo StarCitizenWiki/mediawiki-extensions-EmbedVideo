@@ -38,6 +38,11 @@ final class AmericanArchive extends AbstractEmbedService {
 	}
 
 	/** @inheritDoc */
+	public function getContentType(): ?string {
+		return 'content';
+	}
+
+	/** @inheritDoc */
 	public function getCSPUrls(): array {
 		return [ 'https://americanarchive.org' ];
 	}
