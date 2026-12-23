@@ -650,6 +650,99 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 		);
 	}
 
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo
+	 * @dataProvider provideAutoplayPolicy
+	 */
+	public function testParseAutoplayPolicy( bool $requireConsent, string $wikitext, string $expectedUrl ): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', $requireConsent );
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$html = $this->getParser()->parse(
+			$wikitext,
+			Title::makeTitle( NS_MAIN, 'EmbedVideo parser test' ),
+			$options
+		)->getContentHolderText();
+
+		$this->assertSame( $requireConsent, str_contains( $html, 'data-mw-iframeconfig=' ) );
+		$this->assertStringContainsString( $expectedUrl, html_entity_decode( $html ) );
+	}
+
+	public static function provideAutoplayPolicy(): iterable {
+		yield 'YouTube autoplay override' => [
+			true,
+			'{{#ev:youtube|pSsYTj9kCHE|urlArgs=autoplay=0}}',
+			'/embed/pSsYTj9kCHE?autoplay=0',
+		];
+		yield 'YouTube legacy URL arguments' => [
+			true,
+			'{{#ev:youtube|pSsYTj9kCHE|||||start=12&autoplay=0}}',
+			'/embed/pSsYTj9kCHE?start=12&autoplay=0',
+		];
+		yield 'empty legacy URL arguments keep the named override' => [
+			true,
+			'{{#ev:youtube|pSsYTj9kCHE|urlArgs=autoplay=0||||}}',
+			'/embed/pSsYTj9kCHE?autoplay=0',
+		];
+		yield 'Twitch autoplay after consent' => [
+			true,
+			'{{#ev:twitchvod|v1831587602}}',
+			'?video=v1831587602&autoplay=true&parent=',
+		];
+		yield 'Twitch paused without consent screen' => [
+			false,
+			'{{#ev:twitchvod|v1831587602}}',
+			'?video=v1831587602&autoplay=false&parent=',
+		];
+		yield 'SOOP autoplay after consent' => [
+			true,
+			'{{#ev:soop|183880595}}',
+			'/183880595/embed?autoPlay=true&',
+		];
+		yield 'SOOP paused without consent screen' => [
+			false,
+			'{{#ev:soop|183880595}}',
+			'/183880595/embed?showChat=false&autoPlay=false&',
+		];
+		yield 'SOOP tag autoplay override' => [
+			true,
+			'<soop urlArgs="autoPlay=false">183880595</soop>',
+			'/183880595/embed?autoPlay=false&',
+		];
+		yield 'SoundCloud tag autoplay override' => [
+			true,
+			'<soundcloud urlArgs="auto_play=false">https://soundcloud.com/forss/flickermood</soundcloud>',
+			'&auto_play=false&',
+		];
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo
+	 * @dataProvider provideMusicAutoplayServices
+	 */
+	public function testParseMusicPlayerKeepsAutoplayPermission( string $service, string $id ): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', true );
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$output = $this->getParser()->parse(
+			'{{#ev:' . $service . '|' . $id . '}}',
+			Title::makeTitle( NS_MAIN, 'Music player permissions test' ),
+			$options
+		);
+		$allow = $output->getJsConfigVars()["ev-$service-config"]['allow'];
+
+		$this->assertContains( 'autoplay', explode( '; ', $allow ) );
+		$this->assertContains( 'encrypted-media', explode( '; ', $allow ) );
+	}
+
+	public static function provideMusicAutoplayServices(): iterable {
+		yield 'TIDAL' => [ 'tidaltrack', '32571291' ];
+		yield 'Qobuz' => [ 'qobuztrack', '359452978' ];
+		yield 'Deezer' => [ 'deezertrack', '144566568' ];
+		yield 'Apple Music' => [ 'applemusictrack', '1498293072' ];
+		yield 'Amazon Music' => [ 'amazonmusic', 'B00A9SD43S' ];
+	}
+
 	private function mockLocalPosterLookup( LocalFile|false $file ): void {
 		$localRepo = $this->createMock( LocalRepo::class );
 		$localRepo->method( 'findFile' )->willReturn( $file );

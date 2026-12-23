@@ -12,7 +12,7 @@ class QobuzAlbum extends AbstractEmbedService {
 	];
 
 	protected $additionalIframeAttributes = [
-		'allow' => 'encrypted-media',
+		'allow' => 'encrypted-media; autoplay',
 	];
 
 	/**

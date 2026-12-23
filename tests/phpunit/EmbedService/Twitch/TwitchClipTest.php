@@ -93,7 +93,28 @@ class TwitchClipTest extends MediaWikiIntegrationTestCase {
 	public function testUrl() {
 		$service = new TwitchClip( $this->validUrlId );
 
-		$this->assertStringContainsString( 'https://clips.twitch.tv/embed?autoplay=false&clip=', $service->getUrl() );
+		$url = $service->getUrl();
+		$this->assertStringStartsWith( 'https://clips.twitch.tv/embed?', $url );
+		parse_str( parse_url( $url, PHP_URL_QUERY ), $args );
+		$this->assertSame( $this->validId, $args['clip'] );
+		$this->assertSame( 'false', $args['autoplay'] );
+
+		$service->setDefaultUrlArgs( $service->getAutoplayParameter() );
+		$url = $service->getUrl();
+		$this->assertSame( 1, substr_count( $url, 'autoplay=' ) );
+		parse_str( parse_url( $url, PHP_URL_QUERY ), $args );
+		$this->assertSame( 'true', $args['autoplay'] );
 		$this->assertStringContainsString( 'parent=', $service->getUrl() );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::setDefaultUrlArgs
+	 */
+	public function testExplicitAutoplayOptionTakesPrecedence(): void {
+		$service = new TwitchClip( $this->validId );
+		$service->setUrlArgs( 'autoplay=false' );
+		$service->setDefaultUrlArgs( $service->getAutoplayParameter() );
+		parse_str( parse_url( $service->getUrl(), PHP_URL_QUERY ), $args );
+		$this->assertSame( 'false', $args['autoplay'] );
 	}
 }

@@ -349,6 +349,7 @@ class EmbedVideo {
 
 		if ( $fromTag === true ) {
 			$supportedArgs['service'] = $args['service'] ?? null;
+			$supportedArgs['urlArgs'] = $args['urlargs'] ?? '';
 
 			return array_merge( $supportedArgs, $args );
 		}
@@ -470,12 +471,12 @@ class EmbedVideo {
 		$this->service->setWidth( $rpl( (string)$width ) );
 		$this->service->setHeight( $rpl( (string)$height ) );
 
-		if ( $this->config->get( 'EmbedVideoRequireConsent' ) !== false ) {
-			$this->service->setUrlArgs( $this->service->getAutoplayParameter() );
-		}
-
 		if ( !$this->service->setUrlArgs( $urlArgs ) ) {
 			throw EmbedVideoException::newWithHtml( $this->errorBoxHtml( 'urlargs', $service, $urlArgs ) );
+		}
+
+		if ( $this->config->get( 'EmbedVideoRequireConsent' ) !== false ) {
+			$this->service->setDefaultUrlArgs( $this->service->getAutoplayParameter() );
 		}
 
 		if ( $this->parser !== null ) {
