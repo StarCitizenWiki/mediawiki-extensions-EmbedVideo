@@ -21,13 +21,13 @@ class TikTok extends AbstractEmbedService {
 	public function getServiceKey(): string {
 		return 'tiktok';
 	}
-	
+
 	/**
 	 * @inheritDoc
 	 */
 	protected function getUrlRegex(): array {
 		return [
-			'#\A(?:https?:)?//(?:www\.)?tiktok\.com/@[\w-]+/video/([0-9]+)\z#i',
+			'#\A(?:https?:)?//(?:www\.)?tiktok\.com/@[\w.-]+/video/([0-9]+)/?\z#i',
 		];
 	}
 
@@ -36,25 +36,17 @@ class TikTok extends AbstractEmbedService {
 	 */
 	protected function getIdRegex(): array {
 		return [
-			'#^(\d+)$#is'
+			'#\A([0-9]+)\z#',
 		];
 	}
 
 	/**
 	 * @inheritDoc
-	*/
+	 */
 	public function getUrl(): string {
-		$urlArgs = $this->urlArgs;
-        $parsedArgs = [];
-		if ( !empty( $urlArgs ) ) {
-			// Break down the url args if not empty
-			parse_str( $this->getUrlArgs(), $parsedArgs );
-		}
-		// Using rel=0 to only get current author's videos as related videos, and no autoplay to avoid video being auto-muted
-		$parsedArgs['autoplay'] = "0";
-		$parsedArgs['rel'] = "0";
-		$urlArgs = http_build_query( $parsedArgs );
-		return sprintf( '%s?%s', sprintf( $this->getBaseUrl(), $this->getId() ), $urlArgs );
+		// Keep the player paused and limit related videos to the current author.
+		$args = array_replace( $this->urlArgs, [ 'autoplay' => '0', 'rel' => '0' ] );
+		return wfAppendQuery( sprintf( $this->getBaseUrl(), $this->getId() ), $args );
 	}
 
 	/**
@@ -69,7 +61,7 @@ class TikTok extends AbstractEmbedService {
 	 */
 	public function getCSPUrls(): array {
 		return [
-			'https://www.tiktok.com'
+			'https://www.tiktok.com',
 		];
 	}
 
