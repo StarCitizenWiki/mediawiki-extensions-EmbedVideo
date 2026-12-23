@@ -513,6 +513,28 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo
+	 */
+	public function testNaverClipNamedUrlMatchesPositionalUrl(): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', false );
+		$url = 'https://m.naver.com/shorts/?seedMediaId=4B40C2B7F4BC7C7BBA5237C5E3CED1ADEAF5'
+			. '&serviceType=NTV&recType=AIRS';
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$title = Title::makeTitle( NS_MAIN, 'Naver Clip URL test' );
+		$parser = $this->getParser();
+
+		$positional = $parser->parse( "{{#ev:naverclip|$url}}", $title, $options )->getContentHolderText();
+		$named = $parser->parse( "{{#ev:naverclip|id=$url}}", $title, $options )->getContentHolderText();
+
+		$this->assertStringContainsString(
+			'https://m.naver.com/shorts/oembed/?seedMediaId=4B40C2B7F4BC7C7BBA5237C5E3CED1ADEAF5&amp;serviceType=NTV',
+			$positional
+		);
+		$this->assertSame( $positional, $named );
+	}
+
+	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEV
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::output
 	 * @dataProvider provideConsentScreenModes

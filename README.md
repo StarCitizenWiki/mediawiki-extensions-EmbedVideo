@@ -340,7 +340,8 @@ As of version 3.x, EmbedVideo supports embedding video content from the followin
 | [Deezer](http://www.deezer.com/)                         | `deezershow` - Podcasts / Shows     | 1129782                                 | https://www.deezer.com/en/show/1129782                      |
 | [Deezer](http://www.deezer.com/)                         | `deezertrack` - Song                | 144566568                               | https://www.deezer.com/en/track/144566568                   |
 | [Loom](https://www.loom.com/)                            | `loom`                              | e5b8c04bca094dd8a5507925ab887002        | https://www.loom.com/share/e5b8c04bca094dd8a5507925ab887002 |
-| [NaverTV](https://tv.naver.com/)                         | `navertv`                           | 27831593                                | https://tv.naver.com/embed/27831593                         |
+| [Naver Clip](https://m.naver.com/shorts/) | `naverclip` | 845958629AFDD6F7CC81B9F35E9BB7398AFC | https://m.naver.com/shorts/?seedMediaId=845958629AFDD6F7CC81B9F35E9BB7398AFC&serviceType=CLIP |
+| [NaverTV](https://tv.naver.com/) | `navertv` - legacy | 90661908 | https://tv.naver.com/embed/90661908 |
 | [Niconico](http://nicovideo.jp/)                         | `niconico`                          | sm40807360                              | https://embed.nicovideo.jp/watch/sm40807360                 |
 | [Peertube](https://peertube.tv/)                         | `peertube`                          | oLTHURYb8rAe9SnRAFFaLo                  | https://peertube.tv/videos/embed/oLTHURYb8rAe9SnRAFFaLo     |
 | [Podbean](https://www.podbean.com/)                      | `podbean`                           | re9b6-13cbd09-pb                        | https://www.podbean.com/player-v2/?i=re9b6-13cbd09-pb       |
@@ -369,6 +370,10 @@ As of version 3.x, EmbedVideo supports embedding video content from the followin
 | [YouTube](http://www.youtube.com/)                       | `youtube` - Single Videos           | pSsYTj9kCHE                             | https://www.youtube.com/watch?v=pSsYTj9kCHE                 |
 | [YouTube](http://www.youtube.com/)                       | `youtubeplaylist` - Playlists       | PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH      | https://www.youtube.com/playlist?list=PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH   |
 | [YouTube](http://www.youtube.com/)                       | `youtubevideolist` - Video List     | pSsYTj9kCHE - urlargs=playlist=pSsYTj9kCHE,pSsYTj9kCHE | https://www.youtube.com/embed/pSsYTj9kCHE?playlist=pSsYTj9kCHE,pSsYTj9kCHE  |
+
+Use `<naverclip>…</naverclip>` or `{{#ev:naverclip|…}}` for new Naver embeds.
+Use the full Clip viewer or embed URL when you have one. It keeps the service type for videos migrated from NaverTV.
+Existing `navertv` embeds can keep using their NaverTV video IDs. Naver controls which of those videos remain available.
 
 ### New Services
 

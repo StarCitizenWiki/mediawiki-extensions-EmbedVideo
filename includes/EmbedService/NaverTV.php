@@ -9,7 +9,7 @@ final class NaverTV extends AbstractEmbedService {
 	 * @inheritDoc
 	 */
 	public function getBaseUrl(): string {
-		return '//tv.naver.com/embed/%1$s';
+		return 'https://tv.naver.com/embed/%1$s';
 	}
 
 	/**
@@ -44,6 +44,7 @@ final class NaverTV extends AbstractEmbedService {
 	public function getCSPUrls(): array {
 		return [
 			'https://tv.naver.com',
+			'https://m.naver.com',
 		];
 	}
 }
