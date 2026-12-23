@@ -20,6 +20,7 @@
 	"embedvideo-service-amazonmusic": "{{Optional}}\nThe name of Amazon Music, a music streaming service, see https://music.amazon.com/.",
 	"embedvideo-service-aparat": "{{Optional}}\nThe name of Aparat, a video streaming service, see https://aparat.com/.",
 	"embedvideo-service-applemusic": "{{Optional}}\nThe name of Apple Music, a music streaming service, see https://music.apple.com/.",
+	"embedvideo-service-americanarchive": "{{Optional}}\nThe name of the American Archive of Public Broadcasting, see https://americanarchive.org/.",
 	"embedvideo-service-archiveorg": "{{Optional}}\nThe name of Archive.org, an archival and storage service with video hosting, see https://archive.org/.",
 	"embedvideo-service-bandcamp": "{{Optional}}\nThe name of Bandcamp, a music publishing service, see https://bandcamp.com/.",
 	"embedvideo-service-bilibili": "{{Optional}}\nThe name of Bilibili, a video streaming service, see https://bilibili.com/.",

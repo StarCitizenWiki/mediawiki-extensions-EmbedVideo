@@ -78,6 +78,7 @@ final class EmbedServiceFactory {
 	 */
 	private static $availableServices = [
 		Alugha::class,
+		AmericanArchive::class,
 		AmazonMusic::class,
 		Aparat::class,
 		AppleMusicAlbum::class,
@@ -163,6 +164,9 @@ final class EmbedServiceFactory {
 
 			case 'amazonmusic':
 				return new AmazonMusic( $id );
+
+			case 'americanarchive':
+				return new AmericanArchive( $id );
 
 			case 'aparat':
 				return new Aparat( $id );
