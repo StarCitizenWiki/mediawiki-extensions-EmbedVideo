@@ -25,9 +25,7 @@ final class Facebook extends AbstractEmbedService {
 	 */
 	protected function getUrlRegex(): array {
 		return [
-			'#facebook\.com/reel/(\d+)?$#is'
-			// to not force clean links, this can be used instead
-			// '#facebook\.com/reel/(\d+)?(?:[?\#][^\s]*)?$#is'
+			'#\A(?:https?:)?//(?:(?:www|m)\.)?facebook\.com/reel/([0-9]+)\z#i',
 		];
 	}
 

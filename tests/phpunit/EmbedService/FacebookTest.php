@@ -5,7 +5,7 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\EmbedVideo\Tests\EmbedService;
 
 use Exception;
-use MediaWiki\Extension\EmbedVideo\EmbedService\Facebook
+use MediaWiki\Extension\EmbedVideo\EmbedService\Facebook;
 use MediaWiki\Extension\EmbedVideo\EmbedVideo;
 use MediaWiki\Extension\EmbedVideo\EmbedVideoException;
 use MediaWiki\Parser\ParserOptions;
@@ -46,7 +46,7 @@ class FacebookTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testInvalidId() {
-		$this->expectException( InvalidArgumentException::class );
+		$this->expectException( EmbedVideoException::class );
 
 		new Facebook( $this->invalidId );
 	}
@@ -54,7 +54,7 @@ class FacebookTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getUrlRegex
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebookk::getIdRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getIdRegex
 	 * @return void
 	 */
 	public function testValidId() {
@@ -65,7 +65,7 @@ class FacebookTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebookk::getUrlRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getUrlRegex
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getIdRegex
 	 * @return void
 	 */
@@ -78,20 +78,20 @@ class FacebookTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebookk::getUrlRegex
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebookk::getIdRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getUrlRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getIdRegex
 	 * @return void
 	 */
 	public function testInvalidUrlId() {
-		$this->expectException( InvalidArgumentException::class );
+		$this->expectException( EmbedVideoException::class );
 		new Facebook( $this->invalidUrlId );
 	}
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebookk::getUrl
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebookk::getUrlRegex
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebookk::getIdRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getUrl
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getUrlRegex
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\Facebook::getIdRegex
 	 * @return void
 	 */
 	public function testUrl() {
@@ -123,5 +123,26 @@ class FacebookTest extends MediaWikiIntegrationTestCase {
 			$this->validId,
 			$parser->getStripState()->unstripNoWiki( $out[0] )
 		);
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEVU
+	 */
+	public function testEvuWithoutReelIdReturnsInlineError(): void {
+		$parser = $this->getServiceContainer()->getParser();
+		$parser->setOptions( ParserOptions::newFromAnon() );
+		$parser->clearState();
+
+		$out = EmbedVideo::parseEVU(
+			$parser,
+			new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ),
+			[ 'https://www.facebook.com/reel/' ]
+		);
+
+		$this->assertSame( [
+			'Provided ID could not be validated.',
+			'noparse' => true,
+			'isHTML' => true,
+		], $out );
 	}
 }
