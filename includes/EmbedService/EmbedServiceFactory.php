@@ -42,6 +42,7 @@ final class EmbedServiceFactory {
 		'applemusic' => 'applemusictrack',
 		'archive' => 'archiveorg',
 		'archive.org' => 'archiveorg',
+		'chzzk.naver' => 'chzzk',
 		'clip-viewer.naver' => 'naverclip',
 		'deezer' => 'deezertrack',
 		'deezerpodcast' => 'deezershow',
@@ -51,6 +52,7 @@ final class EmbedServiceFactory {
 		'external' => 'externalvideo',
 		'media.ccc' => 'ccc',
 		'media.ccc.de' => 'ccc',
+		'm.chzzk.naver' => 'chzzk',
 		'm.naver' => 'naverclip',
 		'nicovideo' => 'niconico',
 		'player.bilibili' => 'bilibili',
@@ -83,6 +85,7 @@ final class EmbedServiceFactory {
 		Bandcamp::class,
 		Bilibili::class,
 		Ccc::class,
+		Chzzk::class,
 		DailyMotion::class,
 		DeezerAlbum::class,
 		DeezerArtist::class,
@@ -181,6 +184,9 @@ final class EmbedServiceFactory {
 
 			case 'ccc':
 				return new Ccc( $id );
+
+			case 'chzzk':
+				return new Chzzk( $id );
 
 			case 'dailymotion':
 				return new DailyMotion( $id );

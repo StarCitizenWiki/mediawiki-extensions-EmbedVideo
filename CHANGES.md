@@ -7,6 +7,7 @@
 * Restored the browser autoplay permission for TIDAL, Qobuz, Deezer, Apple Music, and Amazon Music players. Use the documented boolean parameter for Twitch autoplay.
 * Fixed named video URLs in EmbedVideo calls and positional video links with query parameters.
 * Added Naver Clip as the recommended service for new Naver embeds. Kept NaverTV for older pages and allowed its player to redirect to Naver Clip.
+* Added support for CHZZK clips through the official iframe player.
 
 ### v4.2.0
 * Added support for the PeerTube service.
