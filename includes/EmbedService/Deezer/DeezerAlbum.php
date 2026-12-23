@@ -8,7 +8,7 @@ use MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService;
 
 class DeezerAlbum extends AbstractEmbedService {
 	protected $additionalIframeAttributes = [
-		'allow' => 'encrypted-media; clipboard-write',
+		'allow' => 'encrypted-media; clipboard-write; autoplay',
 		'allowtransparency' => true,
 		'style' => 'border-radius:10px;'
 	];
@@ -79,7 +79,9 @@ class DeezerAlbum extends AbstractEmbedService {
 	public function getCSPUrls(): array {
 		return [
 			'https://www.deezer.com',
-			'https://widget.deezer.com'
+			'https://widget.deezer.com',
+			'https://api.deezer.com',
+			'https://cdn-images.dzcdn.net',
 		];
 	}
 }

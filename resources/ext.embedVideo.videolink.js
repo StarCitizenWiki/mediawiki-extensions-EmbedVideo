@@ -43,8 +43,9 @@ const { makeIframe, fetchThumb, fireIframeChanged } = require( './modules/iframe
 				div.dataset.mwIframeconfig = evl.dataset.mwIframeconfig;
 				div.dataset.service = evl.dataset.service;
 
+				const serviceKey = evl.dataset.serviceKey || evl.dataset.service || 'youtube';
 				// eslint-disable-next-line mediawiki/msg-doc
-				const serviceMessage = mw.message( 'embedvideo-service-' + ( ( evl.dataset && evl.dataset.service ) || 'youtube' ) ).escaped();
+				const serviceMessage = mw.message( 'embedvideo-service-' + serviceKey ).escaped();
 				const privacyMessage = mw.message( 'embedvideo-consent-privacy-notice-text', serviceMessage ).escaped();
 
 				div.querySelector( '.embedvideo-loader__service' ).innerText = serviceMessage;
@@ -64,7 +65,7 @@ const { makeIframe, fetchThumb, fireIframeChanged } = require( './modules/iframe
 				if ( origService === 'videolink' ) {
 					makeIframe( div );
 				} else {
-					fetchThumb( iframeConfig.src, consentDiv, wrapper.parentElement );
+					fetchThumb( iframeConfig.src, consentDiv, div );
 				}
 			} );
 		} );

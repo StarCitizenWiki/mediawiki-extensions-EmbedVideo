@@ -6,11 +6,13 @@ namespace MediaWiki\Extension\EmbedVideo\EmbedService\Twitch;
 
 final class TwitchVod extends Twitch {
 
+	protected const DEFAULT_URL_ARGS = [ 'autoplay' => 'false' ];
+
 	/**
 	 * @inheritDoc
 	 */
 	public function getBaseUrl(): string {
-		return 'https://player.twitch.tv/?autoplay=false&video=%1$s';
+		return 'https://player.twitch.tv/?video=%1$s';
 	}
 
 	/**

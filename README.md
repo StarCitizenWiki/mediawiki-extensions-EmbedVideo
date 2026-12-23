@@ -18,7 +18,11 @@ The EmbedVideo Extension is a MediaWiki extension which adds a parser function c
 It also adds video and audio media handlers to support transforming standard `[[File:Example.mp4]]` file links into embedded HTML5 `<video>` and `<audio>` tags.
 
 This privacy enhanced fork adds a toggleable setting that only loads external content _after_ the user gave explicit consent by clicking the video.
-Do note that thumbnails are still fetched from the respective service, which results in a connection to an external url. This behaviour can be disabled by setting `$wgEmbedVideoFetchExternalThumbnails` to `false`.
+When a provider offers supported thumbnail metadata, the browser can fetch it before the player loads.
+Set `$wgEmbedVideoFetchExternalThumbnails` to `false` to disable automatic thumbnail requests for normal embeds.
+If a provider does not return a thumbnail, you can use a local image with `poster=File:Example.jpg`.
+Internet Archive embeds use the item cover, including when an embed targets a file inside that item.
+Deezer thumbnails are available for albums, artists, playlists, shows, and episodes.
 
 
 Issues, bug reports, and feature requests may be created at the issue tracker:
@@ -157,6 +161,14 @@ Alternatively each parameter can be used in any order as a named parameter. The 
 
 **Do note** mixing named and unnamed parameters will require you to add all unnamed parameters (and blanks) in the previously mentioned order.
 E.g. using named id and unnamed description `{{#ev:service||||This is the Description|id=abc}}`/ `{{#ev:service|id=abc|||This is the Description}}`
+
+A full video URL can be passed as a positional argument or as the named `id` argument in `#ev` and `#evl`.
+For example, `{{#ev:youtube|id=https://www.youtube.com/watch?v=pSsYTj9kCHE}}` accepts the YouTube watch URL.
+
+When consent is required, EmbedVideo requests autoplay after the viewer loads the player.
+Set a provider's autoplay parameter in `urlArgs` to override that default. For example,
+`{{#ev:youtube|id=pSsYTj9kCHE|urlArgs=autoplay=0}}` disables autoplay.
+SOOP uses `autoPlay` and SoundCloud uses `auto_play`. Playback depends on the provider and the viewer's browser. Some providers require another click in their player even when autoplay is requested.
 
 ### \#evu - Embed Video Url
 The `{{#evu}}` parser function tries to extract the service from the host name of an url.
@@ -321,7 +333,7 @@ As of version 3.x, EmbedVideo supports embedding video content from the followin
 | [Bandcamp](https://bandcamp.com/)                        | `bandcamp`                          | 1003592798                              | https://emptyhousesmusic.bandcamp.com/album/empty-houses (Click on share/embed, and copy the id after `album=`) |
 | [Bilibili](https://www.bilibili.com/)                    | `bilibili`                          | BV1Hz4y1k7ae                            | https://player.bilibili.com/player.html?bvid=1Hz4y1k7ae&amp;page=1                         |
 | [CHZZK](https://chzzk.naver.com/) | `chzzk` - Clips | NEHFo5st3l | https://chzzk.naver.com/clips/NEHFo5st3l |
-| [DailyMotion](https://dailymotion.com/)                  | `dailymotion`                       | x1adiiw                                 | http://www.dailymotion.com/video/x1adiiw                    |
+| [DailyMotion](https://dailymotion.com/)                  | `dailymotion`                       | x84sh87                                 | https://www.dailymotion.com/video/x84sh87                    |
 | [Deezer](http://www.deezer.com/)                         | `deezeralbum` - Album               | 15684526                                | https://www.deezer.com/en/album/15684526                    |
 | [Deezer](http://www.deezer.com/)                         | `deezerartist` - Artist             | 12051760                                | https://www.deezer.com/en/artist/12051760                   |
 | [Deezer](http://www.deezer.com/)                         | `deezerepisode` - Podcast episodes  | 772582731                               | https://www.deezer.com/en/episode/772582731                 |
@@ -329,7 +341,8 @@ As of version 3.x, EmbedVideo supports embedding video content from the followin
 | [Deezer](http://www.deezer.com/)                         | `deezershow` - Podcasts / Shows     | 1129782                                 | https://www.deezer.com/en/show/1129782                      |
 | [Deezer](http://www.deezer.com/)                         | `deezertrack` - Song                | 144566568                               | https://www.deezer.com/en/track/144566568                   |
 | [Loom](https://www.loom.com/)                            | `loom`                              | e5b8c04bca094dd8a5507925ab887002        | https://www.loom.com/share/e5b8c04bca094dd8a5507925ab887002 |
-| [NaverTV](https://tv.naver.com/)                         | `navertv`                           | 27831593                                | https://tv.naver.com/embed/27831593                         |
+| [Naver Clip](https://m.naver.com/shorts/) | `naverclip` | 845958629AFDD6F7CC81B9F35E9BB7398AFC | https://m.naver.com/shorts/?seedMediaId=845958629AFDD6F7CC81B9F35E9BB7398AFC&serviceType=CLIP |
+| [NaverTV](https://tv.naver.com/) | `navertv` - legacy | 90661908 | https://tv.naver.com/embed/90661908 |
 | [Niconico](http://nicovideo.jp/)                         | `niconico`                          | sm40807360                              | https://embed.nicovideo.jp/watch/sm40807360                 |
 | [Peertube](https://peertube.tv/)                         | `peertube`                          | oLTHURYb8rAe9SnRAFFaLo                  | https://peertube.tv/videos/embed/oLTHURYb8rAe9SnRAFFaLo     |
 | [Podbean](https://www.podbean.com/)                      | `podbean`                           | re9b6-13cbd09-pb                        | https://www.podbean.com/player-v2/?i=re9b6-13cbd09-pb       |
@@ -356,8 +369,12 @@ As of version 3.x, EmbedVideo supports embedding video content from the followin
 | [Wistia](http://wistia.com)                              | `wistia`                            | 62svuailn2                              | https://softwareag-2.wistia.com/medias/62svuailn2           |
 | [Youku](http://www.youku.com/)                           | `youku`                             | XMzc0Mzg4NTE5Mg                         | https://player.youku.com/embed/XMzc0Mzg4NTE5Mg              |
 | [YouTube](http://www.youtube.com/)                       | `youtube` - Single Videos           | pSsYTj9kCHE                             | https://www.youtube.com/watch?v=pSsYTj9kCHE                 |
-| [YouTube](http://www.youtube.com/)                       | `youtubeplaylist` - Playlists       | PLY0KbDiiFYeNgQkjujixr7qD-FS8qecoP      | https://www.youtube.com/embed/?listType=playlist&list=PLY0KbDiiFYeNgQkjujixr7qD-FS8qecoP   |
+| [YouTube](http://www.youtube.com/)                       | `youtubeplaylist` - Playlists       | PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH      | https://www.youtube.com/playlist?list=PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH   |
 | [YouTube](http://www.youtube.com/)                       | `youtubevideolist` - Video List     | pSsYTj9kCHE - urlargs=playlist=pSsYTj9kCHE,pSsYTj9kCHE | https://www.youtube.com/embed/pSsYTj9kCHE?playlist=pSsYTj9kCHE,pSsYTj9kCHE  |
+
+Use `<naverclip>…</naverclip>` or `{{#ev:naverclip|…}}` for new Naver embeds.
+Use the full Clip viewer or embed URL when you have one. It keeps the service type for videos migrated from NaverTV.
+Existing `navertv` embeds can keep using their NaverTV video IDs. Naver controls which of those videos remain available.
 
 Use `<chzzk>…</chzzk>` or `{{#ev:chzzk|…}}` with a CHZZK clip ID, share URL, or iframe URL.
 CHZZK allows third-party embeds for clips. Its live and full video pages restrict embedding to Naver sites.
@@ -382,7 +399,7 @@ New services can be requested by using the following [link](https://github.com/S
 | $wgEmbedVideoUseShellbox                 | false            | Boolean - Run ffprobe as a boxed command via [Shellbox](https://www.mediawiki.org/wiki/Shellbox). See [Shellbox](#shellbox) below.                               |
 | $wgEmbedVideoEnabledServices             | null             | Array   - Array of service names that are allowed, if empty all services are available.                                                                           |
 | $wgEmbedVideoRequireConsent              | true             | Boolean or `"remember"` - Set to true to _only_ load the iframe if the user clicks it (consent is remembered for the browser session). Set to `"remember"` to only ask once per service, stored in the browser. Set to false to always load iframes directly. |
-| $wgEmbedVideoFetchExternalThumbnails     | true             | Boolean - Set to false to disable fetching video thumbnails from the external video provider. Currently only works for YouTube and Vimeo.                         |
+| $wgEmbedVideoFetchExternalThumbnails     | true             | Boolean - Fetch thumbnails from supported providers before the player loads.                         |
 
 ## Shellbox
 

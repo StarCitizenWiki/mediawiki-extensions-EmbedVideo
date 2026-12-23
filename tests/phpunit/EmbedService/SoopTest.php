@@ -29,6 +29,13 @@ class SoopTest extends MediaWikiIntegrationTestCase {
 		}
 	}
 
+	public function testConsentAutoplayUsesProviderParameter(): void {
+		$service = new Soop( '183880595' );
+		$service->setDefaultUrlArgs( $service->getAutoplayParameter() );
+		parse_str( parse_url( $service->getUrl(), PHP_URL_QUERY ), $args );
+		$this->assertSame( 'true', $args['autoPlay'] );
+	}
+
 	public function testRejectsLookalikeHost(): void {
 		$this->expectException( EmbedVideoException::class );
 		new Soop( 'https://vod.sooplive.com.example.org/player/183880595' );

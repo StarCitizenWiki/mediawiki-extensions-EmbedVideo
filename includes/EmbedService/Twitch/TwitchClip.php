@@ -6,11 +6,13 @@ namespace MediaWiki\Extension\EmbedVideo\EmbedService\Twitch;
 
 final class TwitchClip extends Twitch {
 
+	protected const DEFAULT_URL_ARGS = [ 'autoplay' => 'false' ];
+
 	/**
 	 * @inheritDoc
 	 */
 	public function getBaseUrl(): string {
-		return 'https://clips.twitch.tv/embed?autoplay=false&clip=%1$s';
+		return 'https://clips.twitch.tv/embed?clip=%1$s';
 	}
 
 	/**

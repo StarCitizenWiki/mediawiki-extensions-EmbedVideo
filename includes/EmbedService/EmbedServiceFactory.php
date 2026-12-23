@@ -43,6 +43,7 @@ final class EmbedServiceFactory {
 		'archive' => 'archiveorg',
 		'archive.org' => 'archiveorg',
 		'chzzk.naver' => 'chzzk',
+		'clip-viewer.naver' => 'naverclip',
 		'deezer' => 'deezertrack',
 		'deezerpodcast' => 'deezershow',
 		'deezerpodcastepisode' => 'deezerepisode',
@@ -52,6 +53,7 @@ final class EmbedServiceFactory {
 		'media.ccc' => 'ccc',
 		'media.ccc.de' => 'ccc',
 		'm.chzzk.naver' => 'chzzk',
+		'm.naver' => 'naverclip',
 		'nicovideo' => 'niconico',
 		'player.bilibili' => 'bilibili',
 		'qobuz' => 'qobuztrack',
@@ -93,6 +95,7 @@ final class EmbedServiceFactory {
 		DeezerTrack::class,
 		ExternalVideo::class,
 		Loom::class,
+		NaverClip::class,
 		NaverTV::class,
 		Niconico::class,
 		Peertube::class,
@@ -211,6 +214,9 @@ final class EmbedServiceFactory {
 
 			case 'loom':
 				return new Loom( $id );
+
+			case 'naverclip':
+				return new NaverClip( $id );
 
 			case 'navertv':
 				return new NaverTV( $id );
