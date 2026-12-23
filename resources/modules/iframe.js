@@ -1,26 +1,28 @@
 const session = mw.storage.session;
 
-const fetchThumb = async ( url, parent, container ) => {
+const thumbnailRequests = new WeakMap();
+
+const loadThumb = async ( url, parent, container ) => {
+	const request = {};
+	thumbnailRequests.set( parent, request );
+	const isCurrent = () => parent.isConnected && thumbnailRequests.get( parent ) === request;
+
+	if ( container.classList.contains( 'no-fetch' ) ) {
+		return;
+	}
+
+	parent.querySelectorAll( [
+		'.embedvideo-thumbnail--remote',
+		'.embedvideo-loader__title:not(.embedvideo-loader__title--manual)',
+		'.embedvideo-loader__duration'
+	].join( ',' ) ).forEach( ( element ) => element.remove() );
+
+	const localPoster = parent.querySelector( '.embedvideo-thumbnail' );
+	if ( localPoster ) {
+		localPoster.hidden = false;
+	}
+
 	const fetcherFactory = require( '../fetchers/fetchFactory.js' ).fetchFactory;
-
-	const removeElements = () => {
-		// Thumbnail
-		parent.querySelectorAll( '.embedvideo-thumbnail' ).forEach( ( thumb ) => {
-			parent.removeChild( thumb );
-		} );
-
-		// Title
-		const overlay = parent.querySelector( '.embedvideo-loader' );
-		overlay.querySelectorAll( '.embedvideo-loader__title:not(.embedvideo-loader__title--manual)' ).forEach( ( title ) => {
-			overlay.removeChild( title );
-		} );
-
-		// Duration
-		const footer = parent.querySelector( '.embedvideo-loader__footer' );
-		footer.querySelectorAll( '.embedvideo-loader__duration' ).forEach( ( duration ) => {
-			footer.removeChild( duration );
-		} );
-	};
 
 	const {
 		fetcher,
@@ -31,86 +33,71 @@ const fetchThumb = async ( url, parent, container ) => {
 		return;
 	}
 
-	let id = url;
-
-	// Some url manipulation foo which tries to get the id of the requested video
-	if ( urlManipulation ) {
-		if ( url.slice( 0, 1 ) === '/' ) {
-			url = 'http:' + url;
-		}
-
-		try {
-			url = ( new URL( url.split( '?' ).shift() ) ).pathname;
-		} catch ( e ) {
-
-		}
-
-		id = url.split( '/' ).pop();
-		if ( id === '' ) {
-			return;
-		}
-
-		if ( id.slice( 0 ) === '?' ) {
-			id = id.slice( 0, Math.max( 0, id.length - 1 ) );
-		}
+	const id = urlManipulation ? new URL( url, document.baseURI ).pathname.split( '/' ).pop() : url;
+	if ( id === '' ) {
+		return;
 	}
 
-	// Do the actual fetch
-	await fetcher( id )
-		.then( ( json ) => {
-			if ( json.thumbnail === null ) {
-				return;
-			}
+	const json = await fetcher( id );
+	if ( !isCurrent() || json.thumbnail === null ) {
+		return;
+	}
 
-			removeElements();
+	const picture = document.createElement( 'picture' );
+	const image = document.createElement( 'img' );
+	image.src = json.thumbnail;
+	await image.decode();
+	if ( !isCurrent() ) {
+		return;
+	}
 
+	picture.classList.add( 'embedvideo-thumbnail', 'embedvideo-thumbnail--remote' );
+	image.classList.add( 'embedvideo-thumbnail__image' );
+	picture.append( image );
+	if ( localPoster ) {
+		localPoster.hidden = true;
+		localPoster.after( picture );
+	} else {
+		parent.prepend( picture );
+	}
+
+	if ( typeof json.title === 'string' && json.title.length > 0 && parent.querySelector( '.embedvideo-loader__title--manual' ) === null ) {
+		const
+			overlay = parent.querySelector( '.embedvideo-loader' ),
+			title = document.createElement( 'div' );
+
+		title.classList.add( 'embedvideo-loader__title' );
+		title.innerText = json.title;
+		overlay.prepend( title );
+	}
+
+	if ( typeof json.duration === 'number' ) {
+		const formatTime = ( seconds ) => {
 			const
-				picture = document.createElement( 'picture' ),
-				image = document.createElement( 'img' );
+				h = Math.floor( seconds / 3600 ),
+				m = Math.floor( ( seconds % 3600 ) / 60 ),
+				s = Math.round( seconds % 60 );
 
-			picture.classList.add( 'embedvideo-thumbnail' );
-			image.addEventListener( 'error', () => picture.remove(), { once: true } );
-			image.src = json.thumbnail;
-			image.setAttribute( 'loading', 'lazy' );
-			image.classList.add( 'embedvideo-thumbnail__image' );
-			picture.append( image );
-			parent.prepend( picture );
+			return [
+				h,
+				m > 9 ? m : ( h ? '0' + m : m || '0' ),
+				s > 9 ? s : '0' + s
+			].filter( Boolean ).join( ':' );
+		};
 
-			if ( typeof json.title === 'string' && json.title.length > 0 && parent.querySelector( '.embedvideo-loader__title--manual' ) === null ) {
-				const
-					overlay = parent.querySelector( '.embedvideo-loader' ),
-					title = document.createElement( 'div' );
+		const
+			footer = parent.querySelector( '.embedvideo-loader__footer' ),
+			duration = document.createElement( 'div' );
 
-				title.classList.add( 'embedvideo-loader__title' );
-				title.innerText = json.title;
-				overlay.prepend( title );
-			}
-
-			if ( typeof json.duration === 'number' ) {
-				const formatTime = ( seconds ) => {
-					const
-						h = Math.floor( seconds / 3600 ),
-						m = Math.floor( ( seconds % 3600 ) / 60 ),
-						s = Math.round( seconds % 60 );
-
-					return [
-						h,
-						m > 9 ? m : ( h ? '0' + m : m || '0' ),
-						s > 9 ? s : '0' + s
-					].filter( Boolean ).join( ':' );
-				};
-
-				const
-					footer = parent.querySelector( '.embedvideo-loader__footer' ),
-					duration = document.createElement( 'div' );
-
-				duration.classList.add( 'embedvideo-loader__duration' );
-				duration.innerText = formatTime( json.duration );
-				footer.append( duration );
-			}
-		} )
-		.catch( () => {} );
+		duration.classList.add( 'embedvideo-loader__duration' );
+		duration.innerText = formatTime( json.duration );
+		footer.append( duration );
+	}
 };
+
+const fetchThumb = ( url, parent, container ) => loadThumb( url, parent, container ).catch( ( error ) => {
+	mw.log.warn( '[EmbedVideo] Thumbnail load failed', error );
+} );
 
 /**
  * Notify gadgets after an iframe is inserted or its source is set.
@@ -210,9 +197,7 @@ const makeIframe = function ( ev ) {
 		consentDiv.addEventListener( 'click', createIframeHandler );
 	}
 
-	if ( !wrapper.parentElement.classList.contains( 'no-fetch' ) ) {
-		fetchThumb( iframeConfig.src, consentDiv, wrapper.parentElement );
-	}
+	fetchThumb( iframeConfig.src, consentDiv, ev );
 };
 
 module.exports = { makeIframe, fetchThumb, fireIframeChanged };

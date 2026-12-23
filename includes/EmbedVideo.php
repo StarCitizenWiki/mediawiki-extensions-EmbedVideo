@@ -193,7 +193,8 @@ class EmbedVideo {
 
 		$linkConfig = [
 			'data-mw-iframeconfig' => $ev->service->getIframeConfig( $ev->args['width'], $ev->args['height'] ),
-			'data-service' => $ev->args['service'],
+			'data-service' => $ev->service::getServiceName(),
+			'data-service-key' => $ev->service->getServiceKey(),
 			'data-player' => $ev->args['player'] ?? 'default',
 			'class' => 'embedvideo-evl vplink',
 			'href' => '#',

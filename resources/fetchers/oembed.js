@@ -5,13 +5,13 @@ const fetchMetadata = function ( url, readMetadata ) {
 		credentials: 'omit',
 		cache: 'force-cache'
 	} )
-		.then( ( result ) => result.json() )
-		.then( readMetadata )
-		.catch( () => ( {
-			title: null,
-			thumbnail: null,
-			duration: null
-		} ) );
+		.then( ( response ) => {
+			if ( !response.ok ) {
+				throw new Error( `Thumbnail metadata request failed (HTTP ${ response.status })` );
+			}
+			return response.json();
+		} )
+		.then( readMetadata );
 };
 
 const oembed = function ( url ) {
