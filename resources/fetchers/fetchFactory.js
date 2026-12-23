@@ -6,13 +6,27 @@ const fetchFactory = function ( service ) {
 
 	switch ( service ) {
 		case 'archiveorg':
+			urlManipulation = false;
+			fetcher = oEmbedFetchers.archiveorg;
 			break;
 		// Bilibili is missing CORS headers
 		case 'bilibili':
 			// fetcher = require('./bilibili.js').fetcher;
 			break;
 		case 'ccc':
+			urlManipulation = false;
 			fetcher = oEmbedFetchers.ccc;
+			break;
+		case 'dailymotion':
+			fetcher = oEmbedFetchers.dailymotion;
+			break;
+		case 'deezeralbum':
+		case 'deezerartist':
+		case 'deezerepisode':
+		case 'deezerplaylist':
+		case 'deezershow':
+			urlManipulation = false;
+			fetcher = oEmbedFetchers.deezer;
 			break;
 		case 'loom':
 			fetcher = oEmbedFetchers.loom;
@@ -20,6 +34,9 @@ const fetchFactory = function ( service ) {
 		// Niconico is missing CORS headers
 		case 'niconico':
 			// fetcher = require('./niconico.js').fetcher;
+			break;
+		case 'peertube':
+			fetcher = oEmbedFetchers.peertube;
 			break;
 		case 'soundcloud':
 			urlManipulation = false;
@@ -51,9 +68,9 @@ const fetchFactory = function ( service ) {
 			fetcher = oEmbedFetchers.wistia;
 			break;
 		case 'youtube':
+		case 'youtubevideolist':
 			fetcher = oEmbedFetchers.youtube;
 			break;
-		case 'youtubevideolist':
 		case 'youtubeplaylist':
 			urlManipulation = false;
 			fetcher = oEmbedFetchers.youtubeplaylist;

@@ -14,6 +14,7 @@ use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerEpisode;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerPlaylist;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerShow;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerTrack;
+use MediaWiki\Extension\EmbedVideo\EmbedService\Kick\Kick;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Qobuz\QobuzAlbum;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Qobuz\QobuzTrack;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Spotify\SpotifyAlbum;
@@ -44,6 +45,8 @@ final class EmbedServiceFactory {
 		'applemusic' => 'applemusictrack',
 		'archive' => 'archiveorg',
 		'archive.org' => 'archiveorg',
+		'chzzk.naver' => 'chzzk',
+		'clip-viewer.naver' => 'naverclip',
 		'deezer' => 'deezertrack',
 		'deezerpodcast' => 'deezershow',
 		'deezerpodcastepisode' => 'deezerepisode',
@@ -52,6 +55,8 @@ final class EmbedServiceFactory {
 		'external' => 'externalvideo',
 		'media.ccc' => 'ccc',
 		'media.ccc.de' => 'ccc',
+		'm.chzzk.naver' => 'chzzk',
+		'm.naver' => 'naverclip',
 		'nicovideo' => 'niconico',
 		'player.bilibili' => 'bilibili',
 		'qobuz' => 'qobuztrack',
@@ -83,6 +88,7 @@ final class EmbedServiceFactory {
 		Bandcamp::class,
 		Bilibili::class,
 		Ccc::class,
+		Chzzk::class,
 		DailyMotion::class,
 		DeezerAlbum::class,
 		DeezerArtist::class,
@@ -91,7 +97,10 @@ final class EmbedServiceFactory {
 		DeezerShow::class,
 		DeezerTrack::class,
 		ExternalVideo::class,
+		Facebook::class,
+		Kick::class,
 		Loom::class,
+		NaverClip::class,
 		NaverTV::class,
 		Niconico::class,
 		Peertube::class,
@@ -182,6 +191,9 @@ final class EmbedServiceFactory {
 			case 'ccc':
 				return new Ccc( $id );
 
+			case 'chzzk':
+				return new Chzzk( $id );
+
 			case 'dailymotion':
 				return new DailyMotion( $id );
 
@@ -206,8 +218,17 @@ final class EmbedServiceFactory {
 			case 'externalvideo':
 				return new ExternalVideo( $id );
 
+			case 'facebook':
+				return new Facebook( $id );
+
+			case 'kick':
+				return new Kick( $id );
+
 			case 'loom':
 				return new Loom( $id );
+
+			case 'naverclip':
+				return new NaverClip( $id );
 
 			case 'navertv':
 				return new NaverTV( $id );

@@ -160,11 +160,10 @@ class EmbedVideo {
 		foreach ( $args as $key => $arg ) {
 			$value = trim( $frame->expand( $arg ) );
 
-			if ( str_contains( $value, '=' ) ) {
-				$parts = array_map( 'trim', explode( '=', $value, 2 ) );
-
-				$expandedArgs[$parts[0]] = $parts[1] ?? null;
-			} else {
+			if ( str_contains( $value, '=' ) && !preg_match( '~^(?:https?:)?//~i', $value ) ) {
+				[ $name, $argument ] = array_map( 'trim', explode( '=', $value, 2 ) );
+				$expandedArgs[$name] = $argument;
+			} elseif ( isset( $keys[$key] ) ) {
 				$expandedArgs[$keys[$key]] = $value;
 			}
 		}
@@ -193,7 +192,8 @@ class EmbedVideo {
 
 		$linkConfig = [
 			'data-mw-iframeconfig' => $ev->service->getIframeConfig( $ev->args['width'], $ev->args['height'] ),
-			'data-service' => $ev->args['service'],
+			'data-service' => $ev->service::getServiceName(),
+			'data-service-key' => $ev->service->getServiceKey(),
 			'data-player' => $ev->args['player'] ?? 'default',
 			'class' => 'embedvideo-evl vplink',
 			'href' => '#',
@@ -348,6 +348,7 @@ class EmbedVideo {
 
 		if ( $fromTag === true ) {
 			$supportedArgs['service'] = $args['service'] ?? null;
+			$supportedArgs['urlArgs'] = $args['urlargs'] ?? '';
 
 			return array_merge( $supportedArgs, $args );
 		}
@@ -358,39 +359,31 @@ class EmbedVideo {
 
 		$counter = 0;
 
-		/**
-		 * This takes each 'raw' argument and tries to parse it into named and unnamed arguments
-		 * If no 'name' is detected, the value is set in order of $results (see above)
-		 */
 		foreach ( $args as $arg ) {
-			$pair = [ $arg ];
-			// Only split arg if it is not an url and not urlArgs
-			// phpcs:ignore Generic.Files.LineLength.TooLong
-			if ( ( $keys[$counter] !== 'urlArgs' || str_contains( $arg, 'urlArgs' ) ) && preg_match( '/https?:/', $arg ) !== 1 ) {
-				$pair = explode( '=', $arg, 2 );
-			}
-			$pair = array_map( 'strip_tags', array_map( 'trim', $pair ) );
-
-			// We are handling a named argument
-			if ( count( $pair ) === 2 ) {
-				[ $name, $value ] = $pair;
-				if ( array_key_exists( $name, $supportedArgs ) ) {
-					$supportedArgs[$name] = $value;
-				}
-			// An unnamed argument we have to match by position
-			} elseif ( count( $pair ) === 1 && !empty( $pair[0] ) ) {
-				$pair = $pair[0];
-
-				$supportedArgs[$keys[$counter]] = $pair;
-			}
-
+			$position = $keys[$counter] ?? null;
 			++$counter;
+			[ $name, $value ] = array_pad( explode( '=', $arg, 2 ), 2, null );
+			$name = trim( $name );
+
+			if ( $value !== null && array_key_exists( $name, $supportedArgs ) ) {
+				$supportedArgs[$name] = strip_tags( trim( $value ) );
+				continue;
+			}
+
+			$acceptsRawQuery = $position === 'urlArgs';
+			if ( $position !== null &&
+				( $acceptsRawQuery || $value === null || preg_match( '~https?:|^//~i', $arg ) )
+			) {
+				$positionalValue = strip_tags( $arg );
+				if ( $positionalValue !== '' && $positionalValue !== '0' ) {
+					$supportedArgs[$position] = $positionalValue;
+				}
+			}
 		}
 
 		$supportedArgs['service'] = empty( $serviceName ) ? false : $serviceName;
 
-		// An intentional weak check
-		if ( $supportedArgs['autoresize'] == true ) {
+		if ( (bool)$supportedArgs['autoresize'] ) {
 			$supportedArgs['autoresize'] = true;
 		}
 
@@ -469,12 +462,12 @@ class EmbedVideo {
 		$this->service->setWidth( $rpl( (string)$width ) );
 		$this->service->setHeight( $rpl( (string)$height ) );
 
-		if ( $this->config->get( 'EmbedVideoRequireConsent' ) !== false ) {
-			$this->service->setUrlArgs( $this->service->getAutoplayParameter() );
-		}
-
 		if ( !$this->service->setUrlArgs( $urlArgs ) ) {
 			throw EmbedVideoException::newWithHtml( $this->errorBoxHtml( 'urlargs', $service, $urlArgs ) );
+		}
+
+		if ( $this->config->get( 'EmbedVideoRequireConsent' ) !== false ) {
+			$this->service->setDefaultUrlArgs( $this->service->getAutoplayParameter() );
 		}
 
 		if ( $this->parser !== null ) {

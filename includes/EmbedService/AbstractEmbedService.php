@@ -428,6 +428,15 @@ abstract class AbstractEmbedService {
 	}
 
 	/**
+	 * Fill in URL arguments that the caller did not set.
+	 *
+	 * @param array $defaults
+	 */
+	public function setDefaultUrlArgs( array $defaults ): void {
+		$this->urlArgs += $defaults;
+	}
+
+	/**
 	 * Add an attribute to the iframe
 	 *
 	 * @param string $key Attribute name
