@@ -27,9 +27,7 @@ class TikTok extends AbstractEmbedService {
 	 */
 	protected function getUrlRegex(): array {
 		return [
-			'#tiktok\.com/@(?:[\w-]+)/video/(\d+)?$#is'
-			// to not force clean links, this can be used instead
-			// '#tiktok\.com/@(?:[\w-]+)/video/(\d+)?(?:[?\#][^\s]*)?$#is'
+			'#\A(?:https?:)?//(?:www\.)?tiktok\.com/@[\w-]+/video/([0-9]+)\z#i',
 		];
 	}
 

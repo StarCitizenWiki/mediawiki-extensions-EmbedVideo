@@ -5,7 +5,7 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\EmbedVideo\Tests\EmbedService;
 
 use Exception;
-use MediaWiki\Extension\EmbedVideo\EmbedService\TikTok;
+use MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok;
 use MediaWiki\Extension\EmbedVideo\EmbedVideo;
 use MediaWiki\Extension\EmbedVideo\EmbedVideoException;
 use MediaWiki\Parser\ParserOptions;
@@ -89,7 +89,7 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok::getUrl
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getUrl
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getUrlRegex
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getIdRegex
 	 * @return void
@@ -97,12 +97,12 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 	public function testUrl() {
 		$service = new TikTok( $this->validUrlId );
 
-		$this->assertSame( 'https://www.tiktok.com/player/v1/7714717085556952327', $service->getUrl() );
+		$this->assertSame( 'https://www.tiktok.com/player/v1/0123456789?autoplay=0&rel=0', $service->getUrl() );
 	}
 
 	/**
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::parseVideoID
-	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService::getUrl
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok::getUrl
 	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEVU
 	 * @return void
 	 * @throws Exception
@@ -114,7 +114,7 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 
 		$out = EmbedVideo::parseEVU(
 			$parser, new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ), [
-				$this->validVideoPageUrl
+				$this->validUrlId,
 			]
 		);
 
@@ -125,5 +125,26 @@ class TikTokTest extends MediaWikiIntegrationTestCase {
 			$this->validId,
 			$parser->getStripState()->unstripNoWiki( $out[0] )
 		);
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEVU
+	 */
+	public function testEvuWithoutVideoIdReturnsInlineError(): void {
+		$parser = $this->getServiceContainer()->getParser();
+		$parser->setOptions( ParserOptions::newFromAnon() );
+		$parser->clearState();
+
+		$out = EmbedVideo::parseEVU(
+			$parser,
+			new PPCustomFrame_Hash( $parser->getPreprocessor(), [] ),
+			[ 'https://www.tiktok.com/@tiktok/video/' ]
+		);
+
+		$this->assertSame( [
+			'Provided ID could not be validated.',
+			'noparse' => true,
+			'isHTML' => true,
+		], $out );
 	}
 }
