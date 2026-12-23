@@ -27,6 +27,7 @@ use MediaWiki\Extension\EmbedVideo\EmbedService\Tidal\TidalMix;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Tidal\TidalTrack;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Tidal\TidalVideo;
 use MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok;
+use MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTokOEmbed;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Twitch\Twitch;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Twitch\TwitchClip;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Twitch\TwitchVod;
@@ -115,6 +116,7 @@ final class EmbedServiceFactory {
 		TidalTrack::class,
 		TidalVideo::class,
 		TikTok::class,
+		TikTokOEmbed::class,
 		Twitch::class,
 		TwitchClip::class,
 		TwitchVod::class,
@@ -278,6 +280,9 @@ final class EmbedServiceFactory {
 
 			case 'tiktok':
 				return new TikTok( $id );
+
+			case 'tiktokoembed':
+                return new TikTokOEmbed( $id );
 
 			case 'twitch':
 				return new Twitch( $id );
