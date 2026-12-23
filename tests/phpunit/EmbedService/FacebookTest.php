@@ -17,28 +17,9 @@ use MediaWikiIntegrationTestCase;
  */
 class FacebookTest extends MediaWikiIntegrationTestCase {
 
-	/**
-	 * A valid ID
-	 * @var string
-	 */
 	private string $validId = '0123456789';
-
-	/**
-	 * An invalid id
-	 * @var string
-	 */
 	private string $invalidId = '!Foo-Bar';
-
-	/**
-	 * A valid url containing an id
-	 * @var string
-	 */
 	private string $validUrlId = 'https://www.facebook.com/reel/0123456789';
-
-	/**
-	 * An invalid url
-	 * @var string
-	 */
 	private string $invalidUrlId = 'https://www.facebook.com/!vid#eo';
 
 	/**

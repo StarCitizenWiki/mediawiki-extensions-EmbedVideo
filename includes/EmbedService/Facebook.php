@@ -42,7 +42,6 @@ final class Facebook extends AbstractEmbedService {
 	 * @inheritDoc
 	 */
 	public function getUrl(): string {
-		// Use the validated reel ID even if the caller supplied an href option.
 		$args = array_replace( $this->urlArgs, [
 			'href' => 'https://www.facebook.com/reel/' . $this->getId(),
 			'autoplay' => '0',
