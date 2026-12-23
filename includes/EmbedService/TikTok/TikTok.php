@@ -2,9 +2,11 @@
 
 declare( strict_types=1 );
 
-namespace MediaWiki\Extension\EmbedVideo\EmbedService;
+namespace MediaWiki\Extension\EmbedVideo\EmbedService\TikTok;
 
-final class TikTok extends AbstractEmbedService {
+use MediaWiki\Extension\EmbedVideo\EmbedService\AbstractEmbedService;
+
+class TikTok extends AbstractEmbedService {
 
 	/**
 	 * @inheritDoc
@@ -16,10 +18,16 @@ final class TikTok extends AbstractEmbedService {
 	/**
 	 * @inheritDoc
 	 */
+	public function getServiceKey(): string {
+		return 'tiktok';
+	}
+
+	/**
+	 * @inheritDoc
+	 */
 	protected function getUrlRegex(): array {
 		return [
-			'#\A(?:https?:)?//(?:www\.)?tiktok\.com/player/v1/([0-9]+)/?(?:[?\#][^\s]*)?\z#i',
-			'#\A(?:https?:)?//(?:www\.)?tiktok\.com/@[\w.-]+/video/([0-9]+)/?(?:[?\#][^\s]*)?\z#i',
+			'#\A(?:https?:)?//(?:www\.)?tiktok\.com/@[\w.-]+/video/([0-9]+)/?\z#i',
 		];
 	}
 
@@ -30,6 +38,14 @@ final class TikTok extends AbstractEmbedService {
 		return [
 			'#\A([0-9]+)\z#',
 		];
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	public function getUrl(): string {
+		$args = array_replace( $this->urlArgs, [ 'autoplay' => '0', 'rel' => '0' ] );
+		return wfAppendQuery( sprintf( $this->getBaseUrl(), $this->getId() ), $args );
 	}
 
 	/**

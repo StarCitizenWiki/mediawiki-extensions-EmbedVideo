@@ -14,6 +14,7 @@ use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerEpisode;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerPlaylist;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerShow;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Deezer\DeezerTrack;
+use MediaWiki\Extension\EmbedVideo\EmbedService\Kick\Kick;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Qobuz\QobuzAlbum;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Qobuz\QobuzTrack;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Spotify\SpotifyAlbum;
@@ -26,6 +27,7 @@ use MediaWiki\Extension\EmbedVideo\EmbedService\Tidal\TidalAlbum;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Tidal\TidalMix;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Tidal\TidalTrack;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Tidal\TidalVideo;
+use MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTok;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Twitch\Twitch;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Twitch\TwitchClip;
 use MediaWiki\Extension\EmbedVideo\EmbedService\Twitch\TwitchVod;
@@ -95,6 +97,7 @@ final class EmbedServiceFactory {
 		DeezerTrack::class,
 		ExternalVideo::class,
 		Facebook::class,
+		Kick::class,
 		Loom::class,
 		NaverClip::class,
 		NaverTV::class,
@@ -216,6 +219,9 @@ final class EmbedServiceFactory {
 			case 'facebook':
 				return new Facebook( $id );
 
+			case 'kick':
+				return new Kick( $id );
+
 			case 'loom':
 				return new Loom( $id );
 
@@ -291,11 +297,11 @@ final class EmbedServiceFactory {
 			case 'tidalvideo':
 				return new TidalVideo( $id );
 
-			case 'twitch':
-				return new Twitch( $id );
-
 			case 'tiktok':
 				return new TikTok( $id );
+
+			case 'twitch':
+				return new Twitch( $id );
 
 			case 'twitchclip':
 				return new TwitchClip( $id );
