@@ -6,6 +6,8 @@ namespace MediaWiki\Extension\EmbedVideo\Tests\EmbedService\TikTok;
 
 use MediaWiki\Extension\EmbedVideo\EmbedService\TikTok\TikTokOEmbed;
 use MediaWiki\Extension\EmbedVideo\EmbedVideoException;
+use MediaWiki\Parser\ParserOptions;
+use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
 
 /**
@@ -42,7 +44,7 @@ class TikTokOEmbedTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testInvalidId() {
-		$this->expectException( InvalidArgumentException::class );
+		$this->expectException( EmbedVideoException::class );
 
 		new TikTokOEmbed( $this->invalidId );
 	}
@@ -79,7 +81,7 @@ class TikTokOEmbedTest extends MediaWikiIntegrationTestCase {
 	 * @return void
 	 */
 	public function testInvalidUrlId() {
-		$this->expectException( InvalidArgumentException::class );
+		$this->expectException( EmbedVideoException::class );
 		new TikTokOEmbed( $this->invalidUrlId );
 	}
 
@@ -91,6 +93,40 @@ class TikTokOEmbedTest extends MediaWikiIntegrationTestCase {
 	public function testUrl() {
 		$service = new TikTokOEmbed( $this->validUrlId );
 
-		$this->assertStringContainsString( 'https://www.tiktok.com/oembed?url=', $service->getUrl() );
+		$this->assertSame( 'https://www.tiktok.com/player/v1/0123456789?autoplay=0&rel=0', $service->getUrl() );
+	}
+
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedVideo::parseEV
+	 * @dataProvider provideConsentSettings
+	 */
+	public function testRendersLocalPlayerWithConfiguredConsent( bool|string $consent ): void {
+		$this->overrideConfigValues( [
+			'EmbedVideoRequireConsent' => $consent,
+			'EmbedVideoFetchExternalThumbnails' => false,
+		] );
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$output = $this->getServiceContainer()->getParser()->parse(
+			'{{#ev:tiktokoembed|' . $this->validUrlId . '}}',
+			Title::makeTitle( NS_MAIN, 'TikTok player consent test' ),
+			$options
+		);
+		$html = $output->getContentHolderText();
+		$this->assertStringContainsString( 'https://www.tiktok.com/player/v1/0123456789', $html );
+		if ( $consent !== false ) {
+			$this->assertStringContainsString( 'class="embedvideo-consent"', $html );
+			$this->assertStringContainsString( 'data-mw-iframeconfig=', $html );
+			$this->assertStringNotContainsString( '<iframe', $html );
+		} else {
+			$this->assertStringContainsString( '<iframe', $html );
+			$this->assertStringNotContainsString( 'class="embedvideo-consent"', $html );
+		}
+	}
+
+	public static function provideConsentSettings(): iterable {
+		yield 'ask for consent' => [ true ];
+		yield 'remember consent' => [ 'remember' ];
+		yield 'no consent screen' => [ false ];
 	}
 }

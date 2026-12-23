@@ -282,7 +282,7 @@ final class EmbedServiceFactory {
 				return new TikTok( $id );
 
 			case 'tiktokoembed':
-                return new TikTokOEmbed( $id );
+				return new TikTokOEmbed( $id );
 
 			case 'twitch':
 				return new Twitch( $id );
