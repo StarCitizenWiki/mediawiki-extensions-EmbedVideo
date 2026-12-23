@@ -690,6 +690,25 @@ class EmbedVideoTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringContainsString( $expectedUrl, html_entity_decode( $html ) );
 	}
 
+	/**
+	 * @covers \MediaWiki\Extension\EmbedVideo\EmbedService\AmericanArchive
+	 */
+	public function testParseAmericanArchiveEmbed(): void {
+		$this->overrideConfigValue( 'EmbedVideoRequireConsent', true );
+		$url = 'https://americanarchive.org/embed/cpb-aacip-28-901zc7s150?start=1585.76&end=1984';
+		$options = ParserOptions::newFromAnon();
+		$options->setTargetLanguage( $this->getServiceContainer()->getContentLanguage() );
+		$html = $this->getParser()->parse(
+			'{{#ev:americanarchive|' . $url . '}}',
+			Title::makeTitle( NS_MAIN, 'EmbedVideo parser test' ),
+			$options
+		)->getContentHolderText();
+
+		$this->assertStringContainsString( 'https://americanarchive.org/embed/cpb-aacip-28-901zc7s150?', $html );
+		$this->assertStringContainsString( 'start=1585.76&end=1984', html_entity_decode( $html ) );
+		$this->assertStringContainsString( '>Load content</button>', $html );
+	}
+
 	public static function provideAutoplayPolicy(): iterable {
 		yield 'YouTube autoplay override' => [
 			true,
